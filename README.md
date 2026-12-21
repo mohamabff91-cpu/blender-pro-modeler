@@ -6,11 +6,10 @@ An AI skill, written in Markdown, for professional 3D modeling and design in Ble
 
 ## Download | دانلود
 
-### [⬇️ Download SKILL-Blender.md](https://github.com/mohamabff91-cpu/blender-pro-modeler/raw/main/SKILL-Blender.md)
+### [⬇️ Download SKILL-Blender.md](https://github.com/mohamabff91-cpu/blender-pro-modeler/releases/latest/download/SKILL-Blender.md)
 
 [View on GitHub | مشاهده در گیت‌هاب](https://github.com/mohamabff91-cpu/blender-pro-modeler/blob/main/SKILL-Blender.md)
 
-اگر فایل به‌جای دانلود در مرورگر باز شد، آن را با **Save As** ذخیره کنید.
 
 ## Use | استفاده
 
