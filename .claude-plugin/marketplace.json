@@ -1,0 +1,11 @@
+{
+  "name": "blender-pro-tools",
+  "owner": { "name": "mohamabff91-cpu" },
+  "plugins": [
+    {
+      "name": "blender-pro-modeler",
+      "source": "./",
+      "description": "Professional 3D modeling and design in Blender"
+    }
+  ]
+}
