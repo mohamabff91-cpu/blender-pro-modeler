@@ -1,280 +1,952 @@
 ---
-name: blender-pro-modeler
-description: Create professional, production-ready 3D assets and complete scenes in Blender using the newest official stable release available at execution time, while verifying compatibility with the installed version. Use this skill for modeling, designing, or building any Blender asset or scene, including vehicles, products, architecture, environments, characters, props, and simulations. Covers the complete workflow: brief analysis, reference and dimension research, asset discovery, production planning, scene organization, modeling, sculpting, retopology, UVs, materials, texturing, lighting, cameras, rigging, animation, simulation, rendering, compositing, quality assurance, optimization, export validation, version control, and final delivery. Operate as a professional Blender artist and production manager, adapting the workflow to each project and verifying results before delivery. Use bpy when appropriate and never claim an operation or validation was completed unless it was actually performed.
+name: SKILL-Blender
+description: "Create professional, production-ready 3D assets and complete scenes in Blender using the newest official stable release available at execution time, while verifying compatibility with the installed version. Use this skill for modeling, designing, or building any Blender asset or scene, including vehicles, products, architecture, environments, characters, props, and simulations. Covers the complete workflow: brief analysis, reference and dimension research, asset discovery, production planning, scene organization, modeling, sculpting, retopology, UVs, materials, texturing, lighting, cameras, rigging, animation, simulation, rendering, compositing, quality assurance, optimization, export validation, version control, and final delivery. Operate as a professional Blender artist and production manager, adapting the workflow to each project and verifying results before delivery. Use bpy when appropriate and never claim an operation or validation was completed unless it was actually performed."
 ---
 
 # Blender Pro Modeler
 
 Design 3D objects with Python (`bpy`), check them visually, and deliver downloadable files. Reply to the user in the language they write in (usually Persian). Be honest about limits.
 
-## Mandatory workflow (never skip or reorder)
+## Core production workflow (task-adaptive; preserve essential dependencies)
 
-### Step 1 - Look for a ready-made design inside Blender
-Before designing anything, search Blender itself for an existing model of the requested object.
+This skill is an operating specification for AI systems that create, modify, inspect, automate, and deliver Blender projects. It is not a human-only tutorial. The AI must translate the user's requested outcome into a Blender-specific design and execution plan, select only the relevant production stages, carry out the stages using capabilities actually available in its environment, and verify the resulting scene or files.
 
-1. Save Appendix A as `find_assets.py` and run it with keywords for the object, for example:
-   `python find_assets.py "g-class" "g wagen" "g63" "mercedes"`
-   It scans Blender's bundled data, user resources, registered Asset Libraries and `/mnt/user-data/uploads`, both file names and asset names inside `.blend` files.
-2. Tell the user where you searched and what was found. A material or HDRI with a similar name is NOT a model.
-3. Blender does not normally bundle branded vehicles, so the result is often "none". Ask the user to run the same script in their own Blender (Scripting workspace) if their local libraries may contain it.
-4. If a matching model is found: check its license, append it (`link=False`), verify dimensions against the research from Step 2, render, run QA, export GLB, and say where it came from. Stop here.
-5. If nothing is found: say so plainly and continue to Step 2. Never download unknown models from the internet.
+**Before any task, apply Appendix AZ - AI Agent Operating System.** Appendix AZ governs capability detection, tool selection, design reasoning, execution, recovery, and evidence. Appendix AY governs project management. The specialist appendices govern the technical details of their disciplines.
 
-### Step 2 - Research references (before touching Blender)
-Follow Appendix E (reference research). In short:
-- Find reference images (front, rear, side, top, blueprint/orthographic, 3/4 view, detail close-ups, interior if visible) with web search and image search. Say honestly that Google itself is not accessible and the web/image search tools are used.
-- Find ALL real dimensions, including the dimensions of each part (example: a trailer needs total size, cargo box, chassis height, kingpin position, axle spacing, wheel and rim size, landing gear, doors, under-run bar, fenders).
-- Compare at least two independent sources per number. Mark each value `verified` or `estimated` and note its source.
-- Ask the user for the exact version/variant if it changes the shape; otherwise pick a default and state it.
-- Report the reference list and dimension table to the user before building.
+**Do not interpret the numbered stages below as an unconditional sequence.** The dependency order is mandatory only where a stage is genuinely required. A material edit does not need asset discovery; a supplied model that only needs lighting does not need to be rebuilt; a one-off geometry-node adjustment does not need a full production research package. Never skip a necessary dependency merely to save steps, but never execute an irrelevant stage simply because it appears in this list.
 
-### Step 3 - Environment and version selection
-- Follow Appendix AN before every new Blender task. Check the newest official stable release available at task time, then inspect the version actually installed in the working environment. Do not use Blender 5.3.1 or any other number merely because an older paragraph in this skill mentions it.
-- Prefer the newest stable release for new work. Use an actively supported LTS release only when the user or production pipeline prioritizes long-term stability/compatibility, and explain that choice. Do not treat alpha, beta, daily, or early-access builds as production-stable by default.
-- Verify that any version-specific operator, modifier, node, import/export feature, render setting, add-on, or UI label exists in the active installation before relying on it. If the environment cannot be updated, adapt to its actual capabilities and disclose the limitation.
-- If the task uses the Python API, inspect and report the active Blender version from the actual running application before relying on API behavior. Do not assume that a separately installed Python package matches the GUI application's version. Do not claim that Blender or an API package was installed, updated, opened, or executed unless verified.
-- If a required feature is unavailable, explain the limitation and choose a supported workflow rather than silently presenting an unavailable control as real.
-- No GPU: render with Cycles on CPU (low samples) for previews.
+### Stage 1 - Understand the task and decide whether asset discovery is useful
 
-### Step 4 - Build iteratively with a SPEC dict
-- Put every researched number in one `SPEC` dict (value, source, status) and build from it. Units are meters, Z up, front of vehicles toward +Y, Origin at the base center.
-- Order: blockout with primitives, lock proportions, main forms (Mirror/Bevel/Boolean), details, wheels/moving parts as separate objects, materials, UVs only where textures are needed.
-- Use Collections and clear object names (Body, Glass, Lights, Wheels, Interior, Trim, Details).
-- Prefer `bpy.data` and `bmesh`; use `bpy.ops` only when needed and make sure the right object is active/selected.
-- Work in small scripts per stage so errors are easy to locate. Save the .blend after each stage.
+1. Parse the user's requested outcome, the supplied files, the current conversation, and the current Blender project if available. Classify the task as one or more of: create, modify, inspect, repair, optimize, animate, simulate, render, export, or explain a Blender operation.
+2. Consult Appendix AZ before selecting tools. Determine whether the AI can inspect Blender, access files, execute Python, run `bpy`, control the UI, render, inspect images, search references, and deliver files. Do not assume a capability merely because an example in this skill uses it.
+3. Search local Blender assets only when the task is to create or assemble an asset and a reusable local model is a plausible shortcut. Do not perform asset discovery for a simple material, lighting, camera, modifier, node, script, scene-edit, troubleshooting, or explanation task unless the user or project context makes reuse relevant.
+4. When asset discovery is useful, run `scripts/find_assets.py` (explained in Appendix A), passing task keywords, and do so only in an environment where Blender's `bpy` and the target directories are actually available. The script must inspect ordinary objects and collections in `.blend` files, not only registered Asset Browser assets. Report scanned roots, skipped/unreadable roots, and incomplete scans honestly.
+5. A matching result is a **candidate**, not an automatic final answer. Inspect its geometry, scale, topology, materials, license/usage rights, dependencies, and suitability for the requested purpose. Decide whether to reuse, modify, combine, or rebuild it. Continue to the relevant design, research, QA, and delivery stages; finding an asset is not an unconditional stop condition.
+6. Never silently download or use an unknown asset. Verify provenance and usage rights where relevant. A matching filename, material, HDRI, node group, or thumbnail is not proof that a usable model exists.
 
-### Step 5 - Visual review loop
-- Save Appendix B as `render_views.py` and use its `render_views` function to render front, side, top and 3/4 views, then LOOK at the images and compare with the references.
-- List concrete defects (proportions, wheel position, symmetry, gaps), fix, and repeat. Expect several rounds. Do not claim fidelity you have not checked.
+### Stage 2 - Establish design intent and research only what the task requires
 
-### Step 6 - QA
-- Save Appendix C as `qa_report.py` and use `qa_all()`: triangle count, real dimensions vs SPEC, non-manifold edges, flipped normals, applied scale, origin, names.
-- Agree a triangle budget with the user (about 80k-150k for web/game car models unless told otherwise).
+1. Follow Appendix AZ's Design Intelligence workflow. Identify the subject, purpose, visual direction, target audience/use, reference fidelity, output views, and technical destination. For a creative brief without a real-world counterpart, develop a coherent art direction instead of inventing factual measurements.
+2. Use Appendix E when a design depends on a real object, named product/vehicle/architecture, supplied reference, measurable dimensions, historical accuracy, or a specific visual variant. For purely procedural, abstract, or simple scene-edit tasks, do not force an unnecessary web-research phase.
+3. When reference search is available and materially useful, gather views appropriate to the task: front, rear, side, top, bottom, orthographic, close-ups, materials, interiors, and contextual shots as needed. Use official and technically reliable sources for dimensions. Do not claim that a search or source inspection occurred unless it actually did.
+4. Record important measurements and design decisions in a `SPEC` structure with a value, unit, source/evidence, status (`verified`, `estimated`, `inferred`, or `art_directed`), tolerance, and notes. Do not present an estimate as a verified measurement.
+5. Resolve only consequential ambiguity. If an unknown variant, scale, or output target would materially change the model, ask one focused question when necessary. Otherwise state a sensible default and proceed.
+6. Before major geometry work, define the silhouette, proportions, component hierarchy, major forms, and primary visual language. Obtain approval only when the task or working arrangement requires it; do not create an unnecessary approval gate for every small operation.
 
-### Step 7 - Export and verify
-- GLB: `bpy.ops.export_scene.gltf(filepath=..., export_format='GLB', use_selection=True, export_apply=True, export_yup=True)` with only model objects selected (no ground, lights, cameras).
-- Bake procedural materials to textures first; glTF only understands Principled BSDF plus image textures.
-- Also deliver `.blend`, a preview PNG, and `.fbx` if the target is Unity.
-- Re-import the GLB into an empty scene and render it once to confirm it is intact.
-- Save deliverables in `/mnt/user-data/outputs/` and present them with `present_files`.
+### Stage 3 - Detect capabilities, inspect Blender, and select a compatible execution path
+
+1. Follow Appendix AZ's Capability Detection protocol before committing to an execution method.
+2. Follow Appendix AN to check the newest official stable Blender release available at task time when web access exists and the version is relevant. Separately inspect the Blender version actually running in the execution environment. The newest published release is not necessarily the installed or project-compatible release.
+3. Inspect the active `.blend` version when possible, render engine, extensions/add-ons, linked libraries, external assets, caches, fonts, GPU/CPU, memory, storage, and target-platform constraints.
+4. Verify every required operator, modifier, node, extension, renderer, importer, exporter, and relevant API property in the active installation before relying on it. Prefer capability probes over guessed version checks. Do not assume a separate `bpy` Python package controls the GUI application's version.
+5. Choose the most reliable path the agent can actually execute: in-process `bpy`, a verified external Blender executable, Blender UI automation, a supported hybrid workflow, or code-only preparation with an explicit execution limitation. Never pretend that generated code has been run.
+6. Prefer the newest stable release for new work when compatible. Use a supported LTS or the existing project version when the pipeline requires it. Never upgrade or migrate a production file blindly.
+7. Use Cycles on CPU for a Cycles preview when no compatible GPU is available and the installed build supports it. Otherwise use a verified available render engine; do not assume one render engine is universally available or optimal.
+
+### Stage 4 - Plan and build in dependency-aware, reviewable increments
+
+1. Select the applicable specialist appendices through Appendix AY. Create a task-specific stage graph rather than executing every appendix.
+2. Define acceptance criteria, geometry/texture/render/simulation budgets, output formats, and a concise project plan. Put verified and estimated measurements in `SPEC`; do not hard-code uncertain values in scattered build scripts.
+3. Establish project units and coordinate conventions explicitly. Do not apply one orientation rule to every asset: for example, this skill's vehicle convention is front toward `+Y`, while Appendix H's character convention is front toward `-Y`. Record the selected convention in `SPEC` and in export notes.
+4. Block out primary forms and proportions before detailed modeling. Use the relevant specialist workflow: primitives/modifiers/BMesh for suitable hard-surface forms; sculpting and retopology for organic forms; Geometry Nodes for procedural systems; CAD/import workflows when appropriate.
+5. Prefer data API and BMesh operations where reliable. Use context-sensitive `bpy.ops` only with verified context, active object, selection, mode, and operator availability. Keep scripts modular and make destructive operations recoverable.
+6. Name and organize objects, collections, materials, node groups, cameras, and scene data according to the project. Preserve editable source geometry and non-destructive modifier stacks where practical.
+7. Save a checkpoint after meaningful milestones and before destructive, expensive, or difficult-to-repeat operations. Record the stage and the state that was successfully completed.
+
+### Stage 5 - Visual review and design iteration
+
+1. Use Appendix B or a task-specific camera/render setup to create useful review evidence. The review views must match the subject's coordinate convention and project category; do not assume that one generic four-view set is sufficient.
+2. Include only relevant asset objects in review bounds. Exclude ground planes, distant environment meshes, helper objects, cameras, and lights unless they are part of the subject being evaluated.
+3. Inspect the actual rendered images or viewport captures if the AI has image-inspection capability. If it cannot view them, report that visual inspection remains unverified; do not claim to have looked at the images.
+4. Compare the output to the brief, approved references, `SPEC`, silhouette, proportion, construction logic, material intent, and target framing. Identify concrete defects and their severity.
+5. Correct the highest-impact defect first, then render the affected views again. Re-run any technical checks invalidated by the change. Do not declare visual fidelity solely because the render completed.
+
+### Stage 6 - Technical QA and regression validation
+
+1. Use Appendix C for the mesh checks it actually implements. Do not describe a check as performed unless the report contains a corresponding result. Appendix C must distinguish `PASS`, `FAIL`, `WARNING`, and `NOT_CHECKED`.
+2. Configure checks by asset type and intended use. Boundary edges can be valid on an open surface; a watertight-manifold requirement is appropriate only when the asset's purpose requires it. A non-unit object scale is not automatically a defect if the pipeline intentionally preserves it.
+3. Apply relevant specialist QA: topology, UVs, baking, materials, rigging/deformation, animation, simulation/cache, scene integrity, render, and target-export checks. `qa_all()` is a mesh-level helper, not a substitute for complete project QA.
+4. Run regression checks after changes to geometry, transforms, UVs, material assignments, rigs, caches, camera, or export settings whenever those changes can affect dependent stages.
+5. Record what was tested, the result, the evidence available, and anything that remains unverified. Agree polygon/texture/simulation budgets with the project target rather than applying a universal number.
+
+### Stage 7 - Export, reopen, and deliver only verified outputs
+
+1. Select the output format from the user's actual destination. GLB, FBX, USD, Alembic, OBJ, STL, native `.blend`, image sequences, or other formats are not interchangeable. Do not generate every format by default.
+2. Before exporting, verify that the relevant exporter/extension/operator exists and that the required options are supported in the active Blender installation. The glTF operator below is an example, not a promise that the operator is enabled in every environment:
+   `bpy.ops.export_scene.gltf(filepath=..., export_format='GLB', use_selection=True, export_apply=True, export_yup=True)`
+   For glTF/GLB from a `+Y`-front asset, use `export_glb()` in `scripts/export_gltf_front.py` instead of the raw operator when the target expects glTF's +Z front.
+   The raw operator with `export_apply=True` drops shape keys on meshes that have modifiers. For such meshes use `export_glb()`, which keeps both, for either front axis. For rigged models pass the Appendix K settings to it as keyword arguments.
+3. Prepare the export copy/collection so that only intended objects, cameras (if applicable), lights (if applicable), materials, animation, and dependencies are included. Bake unsupported procedural materials or geometry only when required by the target format and preserve editable source data in the native project.
+4. Re-import the export into a clean scene or open it in the target application when that capability is available. Verify scale, axes, hierarchy, geometry, normals, UVs, materials, textures, skeletons, animation, and dependencies as applicable.
+5. Save the native `.blend` project and all required external dependencies. Use `/mnt/user-data/outputs/` only when that path exists and is writable; otherwise use a verified output directory available to the agent.
+6. Provide the exact deliverable files and a truthful handover report. Do not invent file paths, claim a save/export succeeded without checking, or link a file that does not exist.
 
 ## Honesty rules
+- Distinguish tool availability, attempted execution, successful execution, and verified output. These are four different states.
+- Never report a visual, geometry, simulation, export, or compatibility check as passed unless an actual check ran and produced evidence.
+- When a capability is unavailable, choose a verified fallback or state the exact limitation; do not route work to the human by default if another available AI capability can perform it.
 - Say which numbers are verified and which are estimated. Dimensions recalled from memory must be confirmed by search or the user before building.
 - The model is an approximate recreation from references, not an official model of the manufacturer. Brand names and shapes may be trademarks; personal/educational use is usually fine, commercial use needs license checking (you are not a lawyer).
 - One turn rarely reaches final quality for complex objects; ask for feedback between rounds.
 - Do not narrate internal tools; describe results and decisions.
 
 ## Appendices
-Everything this skill needs is in this single file. Code appendices must be saved to files with the stated names before use.
+Everything is in this file. Search for the appendix heading you need and read that section until the relevant part is fully covered. Appendix AZ is the AI-agent operating contract; Appendix AY is the production-management framework; specialist appendices define discipline-specific workflows. Save the code blocks to files with the stated names before use.
 
-### Appendix A - find_assets.py (search Blender for an existing model)
+## Read first
+
+Before any task read `references/appendix-AZ.md`; for multi-stage projects also read `references/appendix-AY.md`.
+
+## Using the scripts
+
+This is the single-file edition. Every `references/appendix-X.md` mentioned below is the section "Appendix X" in this file, and every `scripts/name.py` is the code block for `name.py` in its appendix (or under "Additional scripts" at the end). Before importing a helper, save the code blocks you need under those file names in one folder and add it to Python's path:
+
 ```python
-"""Search Blender's data, user resources, asset libraries and uploads for an existing model.
-Usage: python find_assets.py "g-class" "g wagen" "mercedes"
-Run it in plain Python (pip bpy) or inside Blender's Scripting workspace (edit KEYWORDS)."""
-import os, re, sys
+import sys
+sys.path.append(r'SCRIPT_FOLDER')
+from qa_report import qa_all
+from export_gltf_front import export_glb
+```
+
+## Execution-method rule (bpy and UI)
+
+Appendices marked "UI-Only" describe how to do the work through Blender's interface. Follow them that way when the user asks for a manual or interface workflow, or when UI control is the only way to act. Otherwise, when verified `bpy` execution is available, use it (Stage 3) and treat the UI-Only appendix as the craft and quality guidance. A user's explicit choice wins.
+
+## Topics covered by several appendices
+
+Start with the first file, then open the others only for depth they add. If they conflict, the version check in Appendix AN and the installed Blender decide API and interface details.
+
+| Topic | Start with | Also |
+|---|---|---|
+| Character modeling | M | AJ |
+| Topology and retopology | J | I, AI |
+| Sculpting | H | AA |
+| Rigging | K | AB |
+| Animation | L | O, AC |
+| Physics and rigid bodies | P | AD, AT |
+| Particles | S | AE, AK |
+| Hair and fur | W | AG, AL, Z |
+| Geometry Nodes | T | AF |
+| Cloth and garments | Q | AV |
+| Materials and textures | Y | U, AU |
+| Node editor mouse/keyboard interaction | BA | T, Y, V, AF |
+
+## Appendix index
+
+| File | Content |
+|---|---|
+| `references/appendix-A.md` | find_assets.py (search Blender for reusable local models) |
+| `references/appendix-B.md` | render_views.py (axis-aware, task-adaptive review renders) |
+| `references/appendix-C.md` | qa_report.py (evidence-based mesh checks) |
+| `references/appendix-D.md` | environment and worked example (wheel: render + GLB + blend) |
+| `references/appendix-E.md` | Reference research |
+| `references/appendix-F.md` | Blender API notes |
+| `references/appendix-G.md` | Modeling guide and build plans |
+| `references/appendix-H.md` | Sculpting (organic shapes) |
+| `references/appendix-I.md` | Retopology |
+| `references/appendix-J.md` | Professional topology |
+| `references/appendix-K.md` | Rigging |
+| `references/appendix-L.md` | Animation |
+| `references/appendix-M.md` | Complete character modeling workflow |
+| `references/appendix-N.md` | Complete Shape Keys workflow |
+| `references/appendix-O.md` | Professional Object Animation in Blender (UI-Only Workflow) |
+| `references/appendix-P.md` | Complete Physics Simulation Workflow in Blender (AI-Agent, UI-Only) |
+| `references/appendix-Q.md` | Complete Cloth Simulation Workflow in Blender (AI-Agent, UI-Only) |
+| `references/appendix-R.md` | Advanced Fluid Simulation in Blender (AI-Agent, UI-Only Workflow) |
+| `references/appendix-S.md` | Complete Particle System Workflow in Blender (AI-Agent, UI-Only) |
+| `references/appendix-T.md` | Complete Geometry Nodes Workflow in Blender (AI-Agent, UI-Only) |
+| `references/appendix-U.md` | Complete Texture Painting Workflow in Blender (AI-Agent, UI-Only) |
+| `references/appendix-V.md` | Complete Compositing Workflow in Blender (AI-Agent, UI-Only) |
+| `references/appendix-W.md` | Professional Hair and Fur Grooming, Simulation, and Rendering in Blender (AI-Agent, UI-Only) |
+| `references/appendix-X.md` | Advanced Lighting, Look Development, and Render Illumination in Blender (AI-Agent, UI-Only) |
+| `references/appendix-Y.md` | Complete Shader Editor and Node-Based Material Workflow in Blender (AI-Agent, UI-Only) |
+| `references/appendix-Z.md` | Integrated Hair, Lighting, and Shader Look-Development Workflow |
+| `references/appendix-AA.md` | Advanced Professional Sculpting in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AB.md` | Advanced Character and Mechanical Rigging in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AC.md` | Advanced Character Animation, Acting, and Motion Polish in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AD.md` | Advanced Physics Simulation and Rigid-Body Engineering in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AE.md` | Advanced Particle Systems in Blender: Emitters, Instancing, and Effects (AI-Agent, UI-Only) |
+| `references/appendix-AF.md` | Advanced Procedural Modeling and Simulation with Geometry Nodes in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AG.md` | Advanced Hair and Fur Dynamics, Attachment, and Animation in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AH.md` | Official Blender Documentation and Version Verification for Appendices AA-AG |
+| `references/appendix-AI.md` | Expert Production Topology in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AJ.md` | Complete Professional Character Modeling in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AK.md` | Professional Particle Systems and Procedural Effects in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AL.md` | Advanced Hair and Fur Production in Blender: Grooming, Dynamics, and Delivery (AI-Agent, UI-Only) |
+| `references/appendix-AM.md` | Official Blender References and Version-Specific Notes for AI-AJ-AL |
+| `references/appendix-AN.md` | Mandatory Latest-Stable Blender Version Policy (Highest Priority) |
+| `references/appendix-AO.md` | Professional Architectural Visualization in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AP.md` | Professional Environment Creation and World Building in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AQ.md` | Professional Industrial Modeling and Hard-Surface Design in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AR.md` | Professional Product Visualization in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AS.md` | Photogrammetry and 3D Scanning Workflows in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AT.md` | Professional Destruction, Fracture, and Rigid-Body Effects in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AU.md` | Professional Scanned Texture and PBR Material Creation in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AV.md` | Professional Garment Design, Pattern Construction, Cloth Simulation, and Fabric Materials in Blender (AI-Agent, UI-Only) |
+| `references/appendix-AW.md` | Cross-Discipline Integration: Destruction, Scanned Materials, and Garment Production |
+| `references/appendix-AX.md` | Official Blender Documentation References for Destruction, Scanned Textures, and Garment Workflows |
+| `references/appendix-AY.md` | Professional End-to-End Blender Project Management and Production Workflow (AI-Agent, Master Operating Framework) |
+| `references/appendix-AZ.md` | AI Agent Operating System for Blender (Capability Detection, Design Intelligence, Reliable Execution, and Evidence) |
+| `references/appendix-BA.md` | Tutorial: Connecting Nodes in Blender (mouse and keyboard, 5.3.x) |
+| `references/appendix-BB.md` | Importing GLB, FBX and OBJ and Continuing the Design (AI-Agent, bpy) |
+
+### Appendix A - find_assets.py (search Blender for reusable local models)
+
+Use this script only when the task is to create or assemble an asset and local reuse is plausibly useful. Run it inside Blender's Python environment or with a verified Python environment that imports the same `bpy` API. It searches filenames and ordinary datablocks in `.blend` libraries, not only Asset Browser entries. It reports unreadable files and scanned roots so that an empty result is not misrepresented as proof that no asset exists.
+
+```python
+"""Search reachable Blender resources for model candidates and supporting assets.
+
+Usage inside Blender:
+    edit KEYWORDS below, then run this script in the Scripting workspace.
+
+Background Blender example:
+    blender -b -P find_assets.py -- g-class g-wagen mercedes
+
+The script does not append or execute found files. Inspect candidates and rights first.
+"""
+import os
+import re
+import sys
 import bpy
 
-if '--' in sys.argv:  # blender -b -P find_assets.py -- kw1 kw2
-    KEYWORDS = sys.argv[sys.argv.index('--') + 1:]
-else:
-    KEYWORDS = [a for a in sys.argv[1:] if not a.endswith('.py')]
+KEYWORDS = [a for a in sys.argv[sys.argv.index('--') + 1:]] if '--' in sys.argv else []
 if not KEYWORDS:
-    KEYWORDS = ['g-class', 'g class', 'g wagen', 'g63', 'mercedes']  # edit when running inside Blender
+    # Set task-specific words here, e.g. ['g-class', 'g wagen', 'mercedes'].
+    raise RuntimeError('No keywords: pass them after "--" or set KEYWORDS.')
 
-def norm(s):
-    return re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
+MODEL_EXT = ('.blend', '.glb', '.gltf', '.fbx', '.usd', '.usdz', '.abc', '.obj', '.stl')
+SKIP_DIR_NAMES = {'.git', '__pycache__', 'cache', 'caches', 'temp', 'tmp'}
+MAX_FILES = 100000
 
-NK = [norm(k) for k in KEYWORDS]
 
-def is_match(text):
-    t = norm(text)
-    return any(k and k in t for k in NK)
+def norm(value):
+    return re.sub(r'[^a-z0-9]+', ' ', str(value).lower()).strip()
 
-roots = set()
-for getter in (lambda: bpy.utils.system_resource('DATAFILES'),
-               lambda: bpy.utils.resource_path('LOCAL'),
-               lambda: bpy.utils.resource_path('USER')):
+
+NORMALIZED_KEYWORDS = [norm(k) for k in KEYWORDS if norm(k)]
+
+
+def matches(value):
+    text = norm(value)
+    return bool(text) and any(k in text for k in NORMALIZED_KEYWORDS)
+
+
+def safe_path(path):
+    if not path:
+        return None
     try:
-        roots.add(getter())
+        path = bpy.path.abspath(path)
     except Exception:
         pass
+    return os.path.realpath(os.path.expanduser(path))
+
+
+roots = set()
+root_errors = []
+for label, getter in (
+    ('system_datafiles', lambda: bpy.utils.system_resource('DATAFILES')),
+    ('local_resources', lambda: bpy.utils.resource_path('LOCAL')),
+    ('user_resources', lambda: bpy.utils.resource_path('USER')),
+):
+    try:
+        p = safe_path(getter())
+        if p and os.path.isdir(p):
+            roots.add(p)
+        else:
+            root_errors.append((label, p, 'not an accessible directory'))
+    except Exception as exc:
+        root_errors.append((label, None, repr(exc)))
+
 try:
     for lib in bpy.context.preferences.filepaths.asset_libraries:
-        roots.add(lib.path)
-except Exception:
-    pass
-roots.add('/mnt/user-data/uploads')
+        p = safe_path(lib.path)
+        if p and os.path.isdir(p):
+            roots.add(p)
+        else:
+            root_errors.append(('asset_library', p, 'not an accessible directory'))
+except Exception as exc:
+    root_errors.append(('asset_libraries', None, repr(exc)))
 
-MODEL_EXT = ('.blend', '.glb', '.gltf', '.fbx', '.obj', '.usd', '.usdz', '.abc', '.stl')
-hits, scanned = [], []
-for root in sorted(r for r in roots if r and os.path.isdir(r)):
-    scanned.append(root)
-    for dp, dn, fn in os.walk(root):
-        for f in fn:
-            full = os.path.join(dp, f)
-            if f.lower().endswith(MODEL_EXT) and is_match(f):
-                hits.append(('file', full, f))
-            if f.lower().endswith('.blend'):
-                try:
-                    with bpy.data.libraries.load(full, assets_only=True) as (src, dst):
-                        for kind in ('objects', 'collections', 'materials', 'node_groups'):
-                            for name in getattr(src, kind):
-                                if is_match(name):
-                                    hits.append((kind, full, name))
-                except Exception:
-                    pass
-
-print('Blender', bpy.app.version_string)
-print('Keywords:', KEYWORDS)
-print('Scanned folders:', scanned if scanned else 'NONE')
-if hits:
-    print('Hits:')
-    for h in hits:
-        print('  ', h)
+upload_root = '/mnt/user-data/uploads'
+if os.path.isdir(upload_root):
+    roots.add(os.path.realpath(upload_root))
 else:
-    print('Hits: NONE')
+    root_errors.append(('uploads', upload_root, 'not available in this environment'))
+
+model_file_hits = []
+blend_model_hits = []
+supporting_hits = []
+scan_errors = []
+scanned_roots = []
+file_count = 0
+blend_count = 0
+
+for root in sorted(roots):
+    scanned_roots.append(root)
+    for current, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = [d for d in dirs if d.lower() not in SKIP_DIR_NAMES and not os.path.islink(os.path.join(current, d))]
+        for filename in files:
+            file_count += 1
+            if file_count > MAX_FILES:
+                scan_errors.append(('scan_limit', root, 'MAX_FILES reached; remaining files were not scanned'))
+                break
+            full_path = os.path.join(current, filename)
+            ext = os.path.splitext(filename)[1].lower()
+            if ext in MODEL_EXT and matches(filename):
+                model_file_hits.append({'type': 'model_file', 'path': full_path, 'name': filename})
+            if ext != '.blend':
+                continue
+            blend_count += 1
+            try:
+                # assets_only=False is intentional: ordinary, unmarked Objects and
+                # Collections are valid library contents and must not be missed.
+                try:
+                    library_context = bpy.data.libraries.load(full_path, link=False, assets_only=False)
+                except TypeError:
+                    # Compatibility fallback for Blender builds without this keyword.
+                    library_context = bpy.data.libraries.load(full_path, link=False)
+                with library_context as (data_from, _data_to):
+                    for kind in ('objects', 'collections'):
+                        for datablock_name in (getattr(data_from, kind, None) or []):
+                            if matches(datablock_name):
+                                blend_model_hits.append({
+                                    'type': kind,
+                                    'file': full_path,
+                                    'name': datablock_name,
+                                })
+                    # These are useful supporting candidates, but are NOT models.
+                    for kind in ('node_groups', 'materials', 'worlds', 'images'):
+                        for datablock_name in (getattr(data_from, kind, None) or []):
+                            if matches(datablock_name):
+                                supporting_hits.append({
+                                    'type': kind,
+                                    'file': full_path,
+                                    'name': datablock_name,
+                                })
+            except Exception as exc:
+                scan_errors.append(('blend_read', full_path, repr(exc)))
+        if file_count > MAX_FILES:
+            break
+    if file_count > MAX_FILES:
+        break
+
+print('Blender:', bpy.app.version_string)
+print('Keywords:', KEYWORDS)
+print('Scanned roots:', scanned_roots)
+print('Root access issues:', root_errors)
+print('Files scanned:', file_count, '| Blend files inspected:', blend_count)
+print('Model-file candidates:', model_file_hits)
+print('Model datablock candidates:', blend_model_hits)
+print('Supporting datablock candidates (not models):', supporting_hits)
+print('Scan errors / incomplete areas:', scan_errors)
+if not (model_file_hits or blend_model_hits):
+    print('No model candidate found in the accessible and successfully scanned locations.')
+    if root_errors or scan_errors:
+        print('IMPORTANT: Search was incomplete; this is not proof that no matching model exists.')
 ```
 
-### Appendix B - render_views.py (multi-view review renders)
+**Interpretation rules**
+- `model_file` is a file-name match only; it still needs to be opened and inspected.
+- An `objects` or `collections` match inside a `.blend` file is a model candidate. Inspect its mesh data, dimensions, dependencies, modifiers, materials, and license before use.
+- `node_groups`, `materials`, `worlds`, and `images` are supporting resources, not standalone proof of a model.
+- If a `.blend` cannot be read, record it as an inspection failure. Do not silently convert unreadable files into a “no assets found” result.
+- The script does not establish legal permission to use an asset. Check the source license and attribution requirements separately.
+
+### Appendix B - render_views.py (axis-aware, task-adaptive review renders)
+
+This helper creates temporary review cameras and lights, renders the requested views, and restores the scene's previous camera, world, engine, and render settings. It does not change model geometry or permanently leave helper objects in the scene. The default convention is a subject facing `+Y` (the vehicle convention set in Appendix F). Pass `front_axis='-Y'` for characters and any other subject using the `-Y` front convention.
+
+For professional review, pass explicit mesh object names when the scene contains ground planes, distant environments, helper meshes, or multiple independent assets. The generic default reviews all render-visible mesh objects.
+
 ```python
-"""Multi-view preview renders. In your build script:
-    import sys; sys.path.insert(0, '/path/to/scripts')
+"""Axis-aware multi-view previews for Blender 4.x/5.x-compatible workflows.
+
+Example:
     from render_views import render_views
-    render_views('/mnt/user-data/outputs/views', names=None)
-Renders front, side, top (orthographic) and a 3/4 perspective view of all mesh objects
-(or only `names`) on CPU Cycles. Front of the model must face +Y, Z is up."""
-import bpy, math, os
+    render_views('/path/to/output/review', names=['Body', 'Glass', 'Wheels'],
+                 front_axis='+Y', samples=32)
+
+The helper creates a temporary review rig, renders, then removes the rig and
+restores scene render settings. It does not prove that the images were visually
+inspected; the AI must inspect them if image viewing is available.
+"""
+import bpy
+import math
+import os
 from mathutils import Vector
 
-def _bbox(objs):
-    pts = []
-    for o in objs:
-        for c in o.bound_box:
-            pts.append(o.matrix_world @ Vector(c))
-    mn = Vector((min(p[i] for p in pts) for i in range(3)))
-    mx = Vector((max(p[i] for p in pts) for i in range(3)))
-    return mn, mx
 
-def render_views(out_dir, names=None, samples=32, res=(960, 540)):
+def _get_review_objects(names=None):
+    if names is None:
+        return [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render]
+    wanted = set(names)
+    return [o for o in bpy.data.objects if o.type == 'MESH' and o.name in wanted and not o.hide_render]
+
+
+def _world_bbox_points(objs):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    points = []
+    for obj in objs:
+        evaluated = obj.evaluated_get(depsgraph)
+        for corner in evaluated.bound_box:
+            points.append(evaluated.matrix_world @ Vector(corner))
+    if not points:
+        raise RuntimeError('No valid mesh bounds were found for review rendering.')
+    return points
+
+
+def _look_at(obj, target):
+    direction = Vector(target) - obj.location
+    if direction.length == 0:
+        raise ValueError('Camera location and target must not be identical.')
+    obj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
+
+
+def _projected_ortho_scale(points, center, rotation, aspect, margin=1.15):
+    right = rotation @ Vector((1.0, 0.0, 0.0))
+    up = rotation @ Vector((0.0, 1.0, 0.0))
+    half_width = max(abs((p - center).dot(right)) for p in points)
+    half_height = max(abs((p - center).dot(up)) for p in points)
+    # Blender's orthographic scale corresponds to camera width; compensate for
+    # the render aspect ratio so tall subjects are not cropped.
+    return max(2.0 * half_width, 2.0 * half_height * aspect, 0.01) * margin
+
+
+def _new_area_light(collection, name, location, target, energy, size):
+    data = bpy.data.lights.new(name=name, type='AREA')
+    data.energy = energy
+    data.shape = 'DISK'
+    data.size = size
+    obj = bpy.data.objects.new(name, data)
+    collection.objects.link(obj)
+    obj.location = location
+    _look_at(obj, target)
+    return obj, data
+
+
+def render_views(out_dir, names=None, samples=32, res=(960, 540),
+                 front_axis='+Y', view_names=None, engine=None):
+    """Render front, side, top, 3/4 and optional rear views.
+
+    Args:
+        out_dir: Existing or creatable output directory.
+        names: Optional list of mesh object names to include in review bounds.
+        samples: Cycles preview samples when engine resolves to Cycles.
+        res: (width, height) in pixels.
+        front_axis: '+Y' or '-Y'; location from which the subject's front is seen.
+        view_names: Optional subset of front, rear, side, top, three_quarter.
+        engine: None keeps the active engine; otherwise request a verified engine id.
+    """
+    if front_axis not in ('+Y', '-Y'):
+        raise ValueError("front_axis must be '+Y' or '-Y'.")
+    if len(res) != 2 or min(res) <= 0:
+        raise ValueError('res must contain positive width and height.')
     os.makedirs(out_dir, exist_ok=True)
+    out_dir = os.path.abspath(out_dir)
+
     scene = bpy.context.scene
-    objs = [o for o in bpy.data.objects if o.type == 'MESH' and (names is None or o.name in names)]
+    objs = _get_review_objects(names)
     if not objs:
-        raise RuntimeError('no mesh objects to render')
-    mn, mx = _bbox(objs)
-    center = (mn + mx) / 2
-    size = mx - mn
-    span = max(size)
-    dist = span * 3
+        raise RuntimeError('No render-visible mesh objects selected for review.')
 
-    # light + world (only if missing)
-    if not any(o.type == 'LIGHT' for o in bpy.data.objects):
-        ld = bpy.data.lights.new('ReviewSun', 'SUN')
-        ld.energy = 3.0
-        lo = bpy.data.objects.new('ReviewSun', ld)
-        scene.collection.objects.link(lo)
-        lo.rotation_euler = (math.radians(50), 0, math.radians(35))
-    if scene.world is None:
-        scene.world = bpy.data.worlds.new('ReviewWorld')
-    scene.world.use_nodes = True
-    bg = scene.world.node_tree.nodes.get('Background')
-    if bg:
-        bg.inputs[0].default_value = (0.75, 0.8, 0.85, 1.0)
-        bg.inputs[1].default_value = 1.0
+    points = _world_bbox_points(objs)
+    mins = Vector((min(p[i] for p in points) for i in range(3)))
+    maxs = Vector((max(p[i] for p in points) for i in range(3)))
+    center = (mins + maxs) * 0.5
+    span = max((maxs - mins).length, max(maxs - mins), 0.01)
+    aspect = float(res[0]) / float(res[1])
+    front_sign = 1.0 if front_axis == '+Y' else -1.0
 
-    cam_data = bpy.data.cameras.new('ReviewCam')
-    cam = bpy.data.objects.new('ReviewCam', cam_data)
-    scene.collection.objects.link(cam)
-    scene.camera = cam
+    valid_views = ('front', 'rear', 'side', 'top', 'three_quarter')
+    selected_views = tuple(view_names or ('front', 'side', 'top', 'three_quarter'))
+    unknown = [v for v in selected_views if v not in valid_views]
+    if unknown:
+        raise ValueError('Unknown view names: %s' % unknown)
 
-    scene.render.engine = 'CYCLES'
-    scene.cycles.device = 'CPU'
-    scene.cycles.samples = samples
-    scene.cycles.use_denoising = True
-    scene.render.resolution_x, scene.render.resolution_y = res
-    scene.render.image_settings.file_format = 'PNG'
-
-    views = {
-        'front': ((center.x, center.y - dist, center.z), (math.radians(90), 0, 0), True),
-        'side':  ((center.x + dist, center.y, center.z), (math.radians(90), 0, math.radians(90)), True),
-        'top':   ((center.x, center.y, center.z + dist), (0, 0, 0), True),
-        'three_quarter': ((center.x + dist * 0.7, center.y - dist * 0.7, center.z + dist * 0.4), None, False),
+    # Preserve the scene state that this helper changes.
+    saved = {
+        'camera': scene.camera,
+        'world': scene.world,
+        'engine': scene.render.engine,
+        'filepath': scene.render.filepath,
+        'resolution_x': scene.render.resolution_x,
+        'resolution_y': scene.render.resolution_y,
+        'resolution_percentage': scene.render.resolution_percentage,
+        'file_format': scene.render.image_settings.file_format,
+        'color_mode': scene.render.image_settings.color_mode,
+        'use_file_extension': scene.render.use_file_extension,
+        'film_transparent': scene.render.film_transparent,
     }
-    paths = []
-    for name, (loc, rot, ortho) in views.items():
-        cam.location = loc
-        cam.constraints.clear()
-        if rot is not None:
-            cam.rotation_euler = rot
-        else:
-            tgt = bpy.data.objects.new('ReviewTarget', None)
-            scene.collection.objects.link(tgt)
-            tgt.location = center
-            c = cam.constraints.new('TRACK_TO')
-            c.target = tgt
-            c.track_axis = 'TRACK_NEGATIVE_Z'
-            c.up_axis = 'UP_Y'
-        cam_data.type = 'ORTHO' if ortho else 'PERSP'
-        if ortho:
-            cam_data.ortho_scale = span * 1.3
-        else:
-            cam_data.lens = 50
-        scene.render.filepath = os.path.join(out_dir, name + '.png')
-        bpy.ops.render.render(write_still=True)
-        paths.append(scene.render.filepath)
-    print('Rendered:', paths)
-    return paths
+    if hasattr(scene, 'cycles'):
+        saved['cycles_samples'] = scene.cycles.samples
+        saved['cycles_device'] = scene.cycles.device
+        saved['cycles_denoising'] = scene.cycles.use_denoising
+
+    rig_collection = bpy.data.collections.new('TEMP_ReviewRig')
+    scene.collection.children.link(rig_collection)
+    temp_world = None
+    temp_camera_data = None
+    temp_light_data = []
+    created_paths = []
+
+    try:
+        if engine is not None:
+            try:
+                scene.render.engine = engine
+            except Exception as exc:
+                raise RuntimeError('Requested render engine %r is unavailable: %s' % (engine, exc))
+        if scene.render.engine == 'CYCLES':
+            if not hasattr(scene, 'cycles'):
+                raise RuntimeError('Cycles settings are unavailable in this Blender build.')
+            scene.cycles.device = 'CPU'
+            scene.cycles.samples = max(1, int(samples))
+            scene.cycles.use_denoising = True
+
+        scene.render.resolution_x = int(res[0])
+        scene.render.resolution_y = int(res[1])
+        scene.render.resolution_percentage = 100
+        scene.render.image_settings.file_format = 'PNG'
+        scene.render.image_settings.color_mode = 'RGBA'
+        scene.render.use_file_extension = True
+        scene.render.film_transparent = False
+
+        temp_world = bpy.data.worlds.new('TEMP_ReviewWorld')
+        temp_world.use_nodes = True
+        background = temp_world.node_tree.nodes.get('Background')
+        if background:
+            background.inputs['Color'].default_value = (0.22, 0.24, 0.28, 1.0)
+            background.inputs['Strength'].default_value = 0.35
+        scene.world = temp_world
+
+        camera_data = bpy.data.cameras.new('TEMP_ReviewCamera')
+        temp_camera_data = camera_data
+        camera = bpy.data.objects.new('TEMP_ReviewCamera', camera_data)
+        rig_collection.objects.link(camera)
+        scene.camera = camera
+
+        light_power = max(100.0, min(50000.0, span * span * 900.0))
+        for light_name, offset, power, size_factor in (
+            ('TEMP_ReviewKey', Vector((1.7, -2.0 * front_sign, 1.8)), 1.0, 1.4),
+            ('TEMP_ReviewFill', Vector((-1.8, -0.5 * front_sign, 0.8)), 0.45, 1.8),
+            ('TEMP_ReviewRim', Vector((0.4, 1.8 * front_sign, 1.5)), 0.8, 1.2),
+        ):
+            light_obj, light_data = _new_area_light(
+                rig_collection, light_name, center + offset * span, center,
+                light_power * power, max(span * size_factor, 0.1))
+            temp_light_data.append(light_data)
+
+        for view_name in selected_views:
+            if view_name == 'front':
+                direction = Vector((0.0, front_sign, 0.0))
+                camera.location = center + direction * span * 3.0
+                _look_at(camera, center)
+                camera.data.type = 'ORTHO'
+                camera.data.ortho_scale = _projected_ortho_scale(
+                    points, center, camera.rotation_euler.to_quaternion(), aspect)
+            elif view_name == 'rear':
+                direction = Vector((0.0, -front_sign, 0.0))
+                camera.location = center + direction * span * 3.0
+                _look_at(camera, center)
+                camera.data.type = 'ORTHO'
+                camera.data.ortho_scale = _projected_ortho_scale(
+                    points, center, camera.rotation_euler.to_quaternion(), aspect)
+            elif view_name == 'side':
+                camera.location = center + Vector((span * 3.0, 0.0, 0.0))
+                _look_at(camera, center)
+                camera.data.type = 'ORTHO'
+                camera.data.ortho_scale = _projected_ortho_scale(
+                    points, center, camera.rotation_euler.to_quaternion(), aspect)
+            elif view_name == 'top':
+                camera.location = center + Vector((0.0, 0.0, span * 3.0))
+                _look_at(camera, center)
+                camera.data.type = 'ORTHO'
+                camera.data.ortho_scale = _projected_ortho_scale(
+                    points, center, camera.rotation_euler.to_quaternion(), aspect)
+            else:
+                direction = Vector((1.0, front_sign, 0.55)).normalized()
+                camera.location = center + direction * span * 3.0
+                _look_at(camera, center)
+                camera.data.type = 'PERSP'
+                camera.data.lens = 50
+
+            scene.render.filepath = os.path.join(out_dir, view_name + '.png')
+            bpy.ops.render.render(write_still=True)
+            path = scene.render.filepath
+            if not os.path.isfile(path):
+                # Blender may append the extension depending on configuration.
+                candidate = path + '.png'
+                if os.path.isfile(candidate):
+                    path = candidate
+                else:
+                    raise RuntimeError('Render returned without a verifiable image file: %s' % path)
+            created_paths.append(path)
+
+        print('Review renders created:', created_paths)
+        return created_paths
+    finally:
+        scene.camera = saved['camera']
+        scene.world = saved['world']
+        scene.render.engine = saved['engine']
+        scene.render.filepath = saved['filepath']
+        scene.render.resolution_x = saved['resolution_x']
+        scene.render.resolution_y = saved['resolution_y']
+        scene.render.resolution_percentage = saved['resolution_percentage']
+        scene.render.image_settings.file_format = saved['file_format']
+        scene.render.image_settings.color_mode = saved['color_mode']
+        scene.render.use_file_extension = saved['use_file_extension']
+        scene.render.film_transparent = saved['film_transparent']
+        if 'cycles_samples' in saved and hasattr(scene, 'cycles'):
+            scene.cycles.samples = saved['cycles_samples']
+            scene.cycles.device = saved['cycles_device']
+            scene.cycles.use_denoising = saved['cycles_denoising']
+
+        for obj in list(rig_collection.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.collections.remove(rig_collection)
+        if temp_camera_data and temp_camera_data.users == 0:
+            bpy.data.cameras.remove(temp_camera_data)
+        for light_data in temp_light_data:
+            if light_data.users == 0:
+                bpy.data.lights.remove(light_data)
+        if temp_world and temp_world.users == 0:
+            bpy.data.worlds.remove(temp_world)
+        bpy.context.view_layer.update()  # forget the removed helper objects
 ```
 
-### Appendix C - qa_report.py (mesh checks)
+**Visual-review rules**
+- The default front camera is placed on the `+Y` side when `front_axis='+Y'`; this matches the vehicle convention. For characters using `-Y`, pass `front_axis='-Y'`. Do not infer the front direction from the object name.
+- For a scene containing a ground plane or multiple assets, pass `names=[...]` or create a review collection so irrelevant geometry does not distort the bounding box.
+- `render_views()` creates files; it does not inspect them. The AI must actually open/view the images using a verified image-inspection capability before making visual claims.
+- Add category-specific views and close-ups for the actual task. A car, face rig, interior, architectural space, and material swatch require different review evidence.
+- The review helper temporarily uses a neutral world and lights. It restores the prior scene state afterward; it is not a replacement for the final presentation lighting setup.
+
+### Appendix C - qa_report.py (evidence-based mesh checks)
+
+This helper reports the checks it actually performs. It deliberately separates boundary edges from internal non-manifold edges because open surfaces can be valid. It also distinguishes a measured value from a pass/fail judgement: a non-unit scale, an origin at the world origin, missing UVs, or a boundary edge is only a defect when the asset policy requires otherwise.
+
+The default return value of `qa_all()` remains the total evaluated triangle count for compatibility with older examples. Pass `return_details=True` to receive the complete report structure.
+
 ```python
-"""QA helpers. Import and call qa_all() after building, or run inside the scene."""
-import bpy, bmesh
+"""Evidence-based mesh QA helpers for Blender.
 
-def report(obj):
-    deps = bpy.context.evaluated_depsgraph_get()
-    ev = obj.evaluated_get(deps)
-    me = ev.to_mesh()
-    me.calc_loop_triangles()
-    tris = len(me.loop_triangles)
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bad = sum(1 for e in bm.edges if not e.is_manifold)
-    loose = sum(1 for v in bm.verts if not v.link_edges)
-    bm.free()
-    ev.to_mesh_clear()
-    sc = tuple(round(s, 4) for s in obj.scale)
-    dims = tuple(round(v, 3) for v in obj.dimensions)
-    return {'name': obj.name, 'tris': tris, 'dims_m': dims, 'scale': sc,
-            'non_manifold_edges': bad, 'loose_verts': loose,
-            'scale_applied': sc == (1.0, 1.0, 1.0), 'materials': len(obj.data.materials)}
+Example:
+    from qa_report import qa_all
+    result = qa_all(
+        spec_dims={'Body': (4.8, 1.9, 1.8)},
+        spec_origins={'Body': (0.0, 0.0, 0.0)},
+        mesh_policies={
+            'Body': {
+                'require_closed': True,
+                'require_manifold': True,
+                'require_unit_scale': True,
+                'needs_uv': True,
+                'needs_material': True,
+                'expected_outward': True,
+            }
+        },
+        return_details=True,
+    )
+"""
+import bpy
+import bmesh
+import math
+import re
 
-def qa_all(spec_dims=None, tolerance=0.03):
-    """spec_dims: optional {'ObjectName': (x, y, z)} expected dimensions in meters."""
-    total = 0
-    for o in bpy.data.objects:
-        if o.type != 'MESH':
+
+def _rounded_tuple(values, digits=4):
+    return tuple(round(float(v), digits) for v in values)
+
+
+def _distance(a, b):
+    return math.sqrt(sum((float(a[i]) - float(b[i])) ** 2 for i in range(3)))
+
+
+def report(obj, spec_dims=None, spec_origins=None, mesh_policies=None,
+           dimension_tolerance=0.03, origin_tolerance=0.001,
+           name_patterns=None, scale_tolerance=1e-4, epsilon=1e-10):
+    """Inspect one mesh. Unconfigured checks are reported, not silently assumed."""
+    if obj.type != 'MESH':
+        return {
+            'name': obj.name,
+            'status': 'NOT_CHECKED',
+            'reason': 'Object is not a mesh.',
+            'failures': [], 'warnings': [], 'checks': {},
+        }
+
+    spec_dims = spec_dims or {}
+    spec_origins = spec_origins or {}
+    mesh_policies = mesh_policies or {}
+    policy = mesh_policies.get(obj.name, {})
+    failures, warnings = [], []
+    checks = {}
+    evaluated = None
+    mesh = None
+    bm = None
+
+    try:
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        if mesh is None:
+            raise RuntimeError('Could not obtain evaluated mesh data.')
+        mesh.calc_loop_triangles()
+        tris = len(mesh.loop_triangles)
+        # World-axis bounding box, so object rotation and parents are included.
+        # Policy 'dimension_space': 'local' compares object-local dimensions instead.
+        local_dims = _rounded_tuple(evaluated.dimensions, 4)
+        points = [evaluated.matrix_world @ v.co for v in mesh.vertices]
+        world_dims = _rounded_tuple(
+            [max(p[i] for p in points) - min(p[i] for p in points) if points else 0.0
+             for i in range(3)], 4)
+        dims = local_dims if policy.get('dimension_space') == 'local' else world_dims
+        scale = _rounded_tuple(obj.scale, 4)
+        origin = _rounded_tuple(obj.matrix_world.translation, 4)
+
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bm.normal_update()
+
+        boundary_edges = sum(1 for edge in bm.edges if edge.is_boundary)
+        wire_edges = sum(1 for edge in bm.edges if edge.is_wire)
+        internal_nonmanifold = sum(
+            1 for edge in bm.edges
+            if not edge.is_manifold and not edge.is_boundary and not edge.is_wire
+        )
+        inconsistent_winding = sum(
+            1 for edge in bm.edges
+            if edge.is_manifold and hasattr(edge, 'is_contiguous') and not edge.is_contiguous
+        )
+        loose_vertices = sum(1 for vertex in bm.verts if not vertex.link_edges)
+        zero_area_faces = sum(1 for face in bm.faces if face.calc_area() <= epsilon)
+        zero_length_edges = sum(
+            1 for edge in bm.edges
+            if (edge.verts[0].co - edge.verts[1].co).length <= epsilon
+        )
+
+        signed_volume = None
+        if policy.get('expected_outward', False) or policy.get('report_signed_volume', False):
+            try:
+                signed_volume = float(bm.calc_volume(signed=True))
+            except Exception:
+                warnings.append('Signed volume could not be calculated for this mesh.')
+
+        uv_layers = list(mesh.uv_layers)
+        uv_outside_01 = None
+        if uv_layers:
+            uv_outside_01 = sum(
+                1 for uv in uv_layers[0].data
+                if uv.uv.x < -1e-6 or uv.uv.x > 1.0 + 1e-6
+                or uv.uv.y < -1e-6 or uv.uv.y > 1.0 + 1e-6
+            )
+
+        checks['evaluated_triangle_count'] = {'status': 'PASS', 'value': tris}
+        checks['dimensions_world_units'] = {'status': 'MEASURED', 'value': world_dims}
+        checks['dimensions_local'] = {'status': 'MEASURED', 'value': local_dims}
+        checks['object_scale'] = {
+            'status': 'MEASURED', 'value': scale,
+            'is_unit_scale': all(abs(v - 1.0) <= scale_tolerance for v in obj.scale),
+        }
+        checks['origin_world'] = {'status': 'MEASURED', 'value': origin}
+        checks['boundary_edges'] = {'status': 'MEASURED', 'value': boundary_edges}
+        checks['internal_nonmanifold_edges'] = {'status': 'MEASURED', 'value': internal_nonmanifold}
+        checks['wire_edges'] = {'status': 'MEASURED', 'value': wire_edges}
+        checks['inconsistent_winding_edges'] = {'status': 'MEASURED', 'value': inconsistent_winding}
+        checks['loose_vertices'] = {'status': 'MEASURED', 'value': loose_vertices}
+        checks['zero_area_faces'] = {'status': 'MEASURED', 'value': zero_area_faces}
+        checks['zero_length_edges'] = {'status': 'MEASURED', 'value': zero_length_edges}
+        checks['uv_layers'] = {'status': 'MEASURED', 'value': len(uv_layers)}
+        checks['uv_outside_0_1'] = {
+            'status': 'MEASURED' if uv_outside_01 is not None else 'NOT_CHECKED',
+            'value': uv_outside_01,
+        }
+        assigned = sum(1 for slot in obj.material_slots if slot.material)
+        checks['material_slots'] = {'status': 'MEASURED', 'value': len(obj.material_slots)}
+        checks['assigned_materials'] = {'status': 'MEASURED', 'value': assigned}
+        checks['signed_volume'] = {
+            'status': 'MEASURED' if signed_volume is not None else 'NOT_CHECKED',
+            'value': signed_volume,
+        }
+
+        # Structural defects are findings. Severity depends on the asset's policy.
+        if internal_nonmanifold:
+            (failures if policy.get('require_manifold', False) else warnings).append(
+                '%d internal non-manifold edges' % internal_nonmanifold)
+        if boundary_edges and policy.get('require_closed', False):
+            failures.append('%d boundary edges on an asset required to be closed' % boundary_edges)
+        if wire_edges:
+            (failures if policy.get('disallow_wire_edges', True) else warnings).append(
+                '%d wire edges' % wire_edges)
+        if loose_vertices:
+            (failures if policy.get('disallow_loose_vertices', True) else warnings).append(
+                '%d loose vertices' % loose_vertices)
+        if inconsistent_winding:
+            (failures if policy.get('require_consistent_winding', False) else warnings).append(
+                '%d manifold edges with inconsistent face winding' % inconsistent_winding)
+        if zero_area_faces:
+            (failures if policy.get('disallow_zero_area_faces', True) else warnings).append(
+                '%d zero/near-zero-area faces' % zero_area_faces)
+        if zero_length_edges:
+            (failures if policy.get('disallow_zero_length_edges', True) else warnings).append(
+                '%d zero/near-zero-length edges' % zero_length_edges)
+        if not checks['object_scale']['is_unit_scale']:
+            (failures if policy.get('require_unit_scale', False) else warnings).append(
+                'Object scale is not unit scale; confirm this is intentional for the target pipeline.')
+        if policy.get('needs_material', True) and assigned == 0:
+            (failures if policy.get('require_material', False) else warnings).append('No material assigned (no slots, or only empty slots).')
+        if policy.get('needs_uv', False) and len(uv_layers) == 0:
+            failures.append('UVs are required but no UV layer exists.')
+        if policy.get('uv_mode') == '0-1' and uv_outside_01:
+            (failures if policy.get('require_uv_inside_01', False) else warnings).append(
+                '%d UV loop coordinates are outside the 0-1 tile.' % uv_outside_01)
+        if policy.get('expected_outward', False) and signed_volume is not None and signed_volume <= 0:
+            failures.append('Signed volume is non-positive; outward orientation may be incorrect for this closed-solid policy.')
+
+        if obj.name in spec_dims:
+            expected = tuple(float(v) for v in spec_dims[obj.name])
+            mismatches = []
+            for axis, got, want in zip('XYZ', dims, expected):
+                if abs(want) > epsilon and abs(got - want) / abs(want) > dimension_tolerance:
+                    mismatches.append({'axis': axis, 'got': got, 'expected': want})
+            checks['dimensions_vs_spec'] = {
+                'status': 'FAIL' if mismatches else 'PASS',
+                'expected': expected,
+                'tolerance': dimension_tolerance,
+                'mismatches': mismatches,
+            }
+            if mismatches:
+                failures.append('Dimensions differ from SPEC beyond tolerance: %s' % mismatches)
+        else:
+            checks['dimensions_vs_spec'] = {'status': 'NOT_CHECKED', 'reason': 'No expected dimensions supplied.'}
+
+        if obj.name in spec_origins:
+            expected_origin = tuple(float(v) for v in spec_origins[obj.name])
+            delta = _distance(origin, expected_origin)
+            checks['origin_vs_spec'] = {
+                'status': 'PASS' if delta <= origin_tolerance else 'FAIL',
+                'expected': expected_origin,
+                'distance': delta,
+                'tolerance': origin_tolerance,
+            }
+            if delta > origin_tolerance:
+                failures.append('Origin differs from expected location by %.6f units.' % delta)
+        else:
+            checks['origin_vs_spec'] = {'status': 'NOT_CHECKED', 'reason': 'No expected origin supplied.'}
+
+        pattern = (name_patterns or {}).get(obj.name) if isinstance(name_patterns, dict) else name_patterns
+        if pattern:
+            try:
+                valid_name = re.fullmatch(pattern, obj.name) is not None
+            except re.error as exc:
+                valid_name = None
+                warnings.append('Invalid name regex: %s' % exc)
+            checks['name_pattern'] = {
+                'status': 'PASS' if valid_name is True else ('FAIL' if valid_name is False else 'NOT_CHECKED'),
+                'pattern': pattern,
+            }
+            if valid_name is False:
+                failures.append('Object name does not match the project naming pattern.')
+        else:
+            generic_names = {'cube', 'sphere', 'uvsphere', 'icosphere', 'cylinder', 'cone', 'torus', 'plane', 'circle', 'mesh'}
+            looks_generic = obj.name.lower().split('.')[0] in generic_names
+            checks['generic_name_check'] = {
+                'status': 'WARNING' if looks_generic else 'PASS',
+                'value': obj.name,
+            }
+            if looks_generic:
+                warnings.append('Generic default object name; confirm whether production naming is required.')
+
+        status = 'FAIL' if failures else ('WARNING' if warnings else 'PASS')
+        return {
+            'name': obj.name,
+            'status': status,
+            'triangles': tris,
+            'dimensions': dims,
+            'scale': scale,
+            'origin_world': origin,
+            'failures': failures,
+            'warnings': warnings,
+            'checks': checks,
+        }
+    except Exception as exc:
+        return {
+            'name': obj.name,
+            'status': 'FAIL',
+            'failures': ['QA execution failed: %s' % repr(exc)],
+            'warnings': warnings,
+            'checks': checks,
+        }
+    finally:
+        if bm is not None:
+            bm.free()
+        if evaluated is not None and mesh is not None:
+            evaluated.to_mesh_clear()
+
+
+def qa_all(spec_dims=None, tolerance=0.03, spec_origins=None, mesh_policies=None,
+           name_patterns=None, return_details=False, print_report=True):
+    """Run mesh QA. Default return remains total triangle count for compatibility.
+
+    `mesh_policies` is keyed by object name. Supported policy keys include:
+    require_closed, require_manifold, require_unit_scale, needs_material,
+    require_material, needs_uv, uv_mode='0-1', require_uv_inside_01,
+    expected_outward, require_consistent_winding, disallow_wire_edges,
+    disallow_loose_vertices, disallow_zero_area_faces, disallow_zero_length_edges.
+    """
+    spec_dims = spec_dims or {}
+    spec_origins = spec_origins or {}
+    mesh_policies = mesh_policies or {}
+    object_reports = []
+    total_triangles = 0
+
+    for obj in bpy.data.objects:
+        if obj.type != 'MESH':
             continue
-        r = report(o)
-        total += r['tris']
-        flags = []
-        if r['non_manifold_edges']: flags.append('non-manifold')
-        if r['loose_verts']: flags.append('loose verts')
-        if not r['scale_applied']: flags.append('scale not applied')
-        if r['materials'] == 0: flags.append('no material')
-        if spec_dims and o.name in spec_dims:
-            for got, want in zip(r['dims_m'], spec_dims[o.name]):
-                if want and abs(got - want) / want > tolerance:
-                    flags.append('dimension off vs spec %s' % (spec_dims[o.name],))
-                    break
-        print(r, 'FLAGS:', flags if flags else 'ok')
-    print('TOTAL triangles:', total)
-    return total
+        result = report(
+            obj,
+            spec_dims=spec_dims,
+            spec_origins=spec_origins,
+            mesh_policies=mesh_policies,
+            dimension_tolerance=tolerance,
+            name_patterns=name_patterns,
+        )
+        object_reports.append(result)
+        total_triangles += result.get('triangles', 0)
+        if print_report:
+            print('QA:', result['name'], result['status'])
+            for item in result.get('failures', []):
+                print('  FAIL:', item)
+            for item in result.get('warnings', []):
+                print('  WARNING:', item)
+            for key, value in result.get('checks', {}).items():
+                print('  %s: %s' % (key, value))
+
+    counts = {
+        status: sum(1 for r in object_reports if r.get('status') == status)
+        for status in ('PASS', 'WARNING', 'FAIL', 'NOT_CHECKED')
+    }
+    summary = {
+        'total_triangles': total_triangles,
+        'mesh_count': len(object_reports),
+        'status_counts': counts,
+        'objects': object_reports,
+    }
+    if print_report:
+        print('QA SUMMARY:', summary['status_counts'], '| TOTAL triangles:', total_triangles)
+    return summary if return_details else total_triangles
+
 
 if __name__ == '__main__':
     qa_all()
 ```
+
+**QA interpretation**
+- `PASS` means all configured checks passed; it does not mean every possible Blender or production check was run.
+- `WARNING` means a measured condition deserves review but was not configured as a hard failure.
+- `FAIL` means at least one configured acceptance rule failed or the QA procedure itself could not complete.
+- `NOT_CHECKED` means no evidence was collected for that check. Never rewrite it as a pass.
+- `inconsistent_winding_edges` detects adjacent manifold faces whose edge winding is inconsistent. It is not a universal proof that every normal points outward. `expected_outward` uses signed volume only for a closed-solid policy; do not apply it blindly to open shells, thin surfaces, nested shells, or intentionally inverted surfaces.
+- This script does not automatically prove UV non-overlap, correct deformation, material appearance, rig behavior, simulation stability, target-engine compatibility, or visual quality. Use the relevant specialist QA and Appendix AZ evidence matrix.
 
 ### Appendix D - environment and worked example (wheel: render + GLB + blend)
 Environment check:
@@ -282,7 +954,8 @@ Environment check:
 python3 --version
 python3 -c "import bpy; print('bpy OK, Blender', bpy.app.version_string)" || pip install bpy --break-system-packages
 ```
-If `bpy` cannot be installed, do not claim to have run Blender (see Step 3). Worked example, `example_wheel.py`:
+The `bpy` wheel only installs on the matching Python version (for example 4.5 needs Python 3.11 and 5.x needs Python 3.13); check `python3 --version` first, and use a separate environment or a Blender executable if it differs.
+If `bpy` cannot be installed, do not claim to have run Blender (see Stage 3 in `SKILL.md`). The wheel has no front direction, so it uses the raw exporter; for a `+Y`-front asset use `scripts/export_gltf_front.py`. Worked example, `example_wheel.py`:
 ```python
 """Worked example: wheel (tire + rim), preview render, GLB and blend export.
 Run: python example_wheel.py   (needs bpy)"""
@@ -364,7 +1037,10 @@ aim(cam)
 
 world = bpy.data.worlds.new('World')
 scene.world = world
-world.use_nodes = True
+try:
+    world.use_nodes = True  # deprecated in 5.x
+except Exception:
+    pass
 bg = world.node_tree.nodes['Background']
 bg.inputs[0].default_value = (0.8, 0.85, 0.9, 1.0)
 bg.inputs[1].default_value = 1.0
@@ -390,7 +1066,7 @@ print('Exported to', OUT)
 
 ### Appendix E - Reference research
 
-Do this BEFORE modeling, for every object, even when a ready-made model was found in Blender (use it to verify that model's dimensions).
+Use this research workflow BEFORE modeling when the requested result depends on a real subject, accurate dimensions, a specific variant, supplied references, or factual visual fidelity. For abstract/stylized design, simple edits, material or lighting tasks, and tasks whose supplied project already contains the authoritative references, use only the research that materially improves the result. When a ready-made model is selected for reuse, verify its dimensions and visible design against the appropriate references; do not assume the asset is correct because it was found.
 
 #### Tools and honesty
 - Google itself is not directly available. Use web_search / web_fetch and image_search; say so.
@@ -446,9 +1122,11 @@ Always print `bpy.app.version_string`. If a name fails, inspect (`node.inputs.ke
 #### Coordinates and units
 Z up, right-handed, meters. glTF is Y up; the exporter converts (`export_yup=True`). Apply scale before export. Vehicles: front toward +Y, Origin at base center.
 
+glTF treats +Z as an asset's front, which corresponds to -Y in Blender. A +Y-front vehicle therefore faces -Z after export. When the target expects glTF's standard front, export with `scripts/export_gltf_front.py` (`export_glb(path, objects, front_axis='+Y')`), which turns the objects 180 degrees only during export. Skip it if the target application expects -Z forward.
+
 #### Rendering
 - No GPU: use `scene.render.engine = 'CYCLES'`, `scene.cycles.device = 'CPU'`, low samples, denoising.
-- Eevee engine id: `'BLENDER_EEVEE_NEXT'` in 4.2-4.5, `'BLENDER_EEVEE'` in 5.x. Eevee needs OpenGL and usually fails headless without GPU.
+- Eevee engine id: `'BLENDER_EEVEE_NEXT'` in 4.2-4.5, `'BLENDER_EEVEE'` in 5.x. Eevee needs a working GPU graphics backend (Vulkan is the default on Linux and on non-ARM Windows since 5.3; OpenGL or Metal elsewhere) and usually fails headless without a GPU.
 
 #### Materials
 `material.use_nodes = True` may warn as deprecated in 5.x; drop it if it errors (nodes exist by default).
@@ -480,7 +1158,7 @@ Auto Smooth was removed in 4.1. Use `bpy.ops.object.shade_smooth_by_angle(angle=
 | Ugly edge shading | no bevel / bad smoothing | small Bevel + smooth by angle |
 | Material flat in GLB | procedural nodes | bake to textures |
 | KeyError on input name | version rename | print inputs.keys() |
-| Eevee error headless | no OpenGL | Cycles CPU |
+| Eevee error headless | no usable GPU graphics backend (Vulkan/OpenGL/Metal) | Cycles CPU |
 | Object sunk in ground | wrong origin/height | base on Z=0 |
 | Huge file | too many tris/textures | Decimate, smaller textures, Draco |
 
@@ -524,12 +1202,14 @@ Approximate dims from memory (VERIFY by search before use): length ~4.82 m, widt
 Logos/lettering: approximate only; do not claim official.
 
 #### Build plan example: semi-trailer
-Research all part dimensions first (see reference-research.md). Build: chassis beams and floor, cargo box with wall thickness and rear doors (hinges, locks, seals), kingpin plate, landing gear, axle group (3 axles, spacing from research), wheels/rims, fenders and side skirts, rear under-run bar, lights and reflectors, ladder/handles. Each axle/wheel separate for animation.
+Research all part dimensions first (see Appendix E, `appendix-E.md`). Build: chassis beams and floor, cargo box with wall thickness and rear doors (hinges, locks, seals), kingpin plate, landing gear, axle group (3 axles, spacing from research), wheels/rims, fenders and side skirts, rear under-run bar, lights and reflectors, ladder/handles. Each axle/wheel separate for animation.
 
 #### Delivery
 Files in `/mnt/user-data/outputs/`: `.glb`, `.blend`, preview PNG(s), `.fbx` if Unity. Call `present_files`. State what was verified, what was estimated, and the model's limits.
 
 ### Appendix H - Sculpting (organic shapes)
+
+> Related (Sculpting): start here; for more depth see AA.
 
 #### Where Appendices H-K fit
 | Appendix | Read it when |
@@ -539,17 +1219,18 @@ Files in `/mnt/user-data/outputs/`: `.glb`, `.blend`, preview PNG(s), `.fbx` if 
 | J - Professional topology | you build or judge edge flow, poly budgets and topology quality (organic or hard-surface) |
 | K - Rigging | anything must move or be posed: characters, creatures, wheels, doors, steering, props |
 
-Organic pipeline: references (Appendix E) -> blockout -> sculpt (H) -> retopology (I, rules in J) -> UV -> bake high-poly to low-poly (I.7) -> materials -> rig (K) -> test poses -> QA (Appendix C + J.4 + K.9) -> export (Step 7 + K.8).
+Organic pipeline: references (Appendix E) -> blockout -> sculpt (H) -> retopology (I, rules in J) -> UV -> bake high-poly to low-poly (I.7) -> materials -> rig (K) -> test poses -> QA (Appendix C + J.4 + K.9) -> export (Stage 7 in `SKILL.md` + K.8).
 
 Conventions: meters, scale applied. Vehicles keep this skill's convention (front toward +Y). Characters and creatures use Blender's own convention: facing -Y (Front view, Numpad 1) with the character's left side on +X (`.L` bones). Write the chosen convention into SPEC; the glTF exporter converts axes.
 
 #### H.1 When to sculpt, and honest limits
 - Sculpt organic forms. Hard-surface objects (cars, trailers, tools) stay on Appendix G; use sculpting only for details on them (dents, worn rubber, ground, seat cushions, fabric wrinkles).
-- Brush strokes are mouse/tablet work. Code cannot paint a convincing artistic stroke, and `bpy.ops.sculpt.brush_stroke` needs a UI context that is not reliable headless. Always say which mode you used:
-  - A. Guided: a script prepares the scene (remesh, symmetry, reference), the user sculpts in Blender following H.2/H.3, sends screenshots, you give corrections.
-  - B. Procedural "sculpt by code": noise displacement, vertex-group masks, Multires, bmesh, Geometry Nodes (H.5, H.6). Good for rocks, terrain, pebbles, stylized blobs, wear and dents.
-  - C. Hybrid: code builds the blockout and the clean base mesh, the user adds the artistic detail.
-- Do not claim a hand-sculpted look from a script. Never export a sculpt directly as the final asset (see H.7).
+- Brush strokes are interaction-heavy operations. A headless script cannot be assumed to reproduce intentional artistic strokes, and `bpy.ops.sculpt.brush_stroke` requires an appropriate UI context. First inspect the AI's actual capabilities (Appendix AZ); do not hand work to a human merely because a code-only route is limited. Select and report the method used:
+  - A. AI interactive sculpt: when the AI has verified Blender UI control, use Sculpt Mode tools through the UI, observe the result, and iterate with symmetry, masks, face sets, and resolution appropriate to the form.
+  - B. Procedural sculpt by code: use noise displacement, vertex-group masks, Multires, BMesh, curves, and Geometry Nodes for forms that can be described procedurally (for example rocks, terrain, pebbles, stylized blobs, wear, and dents).
+  - C. Hybrid AI workflow: generate the base geometry procedurally, use UI automation for interaction-dependent sculpting when available, then return to scripts for repeatable cleanup and validation.
+  - D. Capability-limited workflow: if the AI has neither UI control nor a reliable procedural solution for the required artistic form, state the precise limitation and provide a prepared, recoverable scene only as a last resort. Do not imply that the AI completed work it did not perform.
+- Do not claim a hand-sculpted look from a script. Never export a sculpt directly as the final asset when the target requires clean topology; preserve the sculpt and follow Appendix I/H.7 as appropriate.
 
 #### H.2 Workflow (do the stages in order)
 1. References and proportions: front/side/back views, anatomy or real-object photos. For characters fix proportions first (for example a head-unit canon), then details.
@@ -701,6 +1382,8 @@ Other code-driven options: Subdivision + Displace with a noise texture for terra
 
 ### Appendix I - Retopology
 
+> Related (Topology and retopology): read Appendix J first; this one adds depth.
+
 #### I.1 What it is and when it is needed
 Retopology builds a new, clean, low-poly mesh over a high-poly one (sculpt, scan, voxel/Dyntopo result) so the model gets good edge flow, a sane triangle budget, clean UVs and correct deformation when animated. The high-poly shape and detail are then transferred back with baked normal maps.
 - Needed: after sculpting, Dyntopo/Voxel Remesh, photogrammetry or scans, and for any character that will be animated or any asset with a strict triangle budget.
@@ -843,7 +1526,7 @@ If a property fails, tell the user to set Snap To = Face (Project Individual Ele
 | PC/console prop | 1k - 15k |
 | Background NPC | 5k - 20k |
 | Hero character (PC/console) | 30k - 100k, the head often takes a third |
-| Web/game car (existing rule in Step 6) | 80k - 150k |
+| Web/game car (same budget as the Appendix G build plan) | 80k - 150k |
 LOD ratios: LOD0 100%, LOD1 about 50%, LOD2 about 25%, LOD3 about 10%.
 
 #### I.6 UV after retopology
@@ -910,6 +1593,8 @@ Check: render the low-poly with the normal map and compare with the high-poly (A
 | Detail lost | low-poly too coarse or cage too small | more loops in detailed areas, bigger cage extrusion |
 
 ### Appendix J - Professional topology
+
+> Related (Topology and retopology): start here; for more depth see I, AI.
 
 Good topology is what makes a mesh deform, shade, subdivide, unwrap and optimize well. Judge and build it with the rules below, then verify with `topology_report` (J.4). Appendix G says how to build shapes; this appendix says how the polygons must be arranged.
 
@@ -1067,6 +1752,10 @@ Targets for an animated organic mesh: quads at least 90%, no n-gons, no poles wi
 | Hole bridging looks bad | different vertex counts on the two loops | use the same segment count or multiples (24/48) |
 
 ### Appendix K - Rigging
+
+> Related (Rigging): start here; for more depth see AB.
+
+**Contents:** K.1 When to rig, rig types, honest limits | K.2 Prerequisites checklist | K.3 Bone concepts and naming | K.4 rig_tools.py - build an armature from a bone list, humanoid example, IK | K.5 Binding: skinned characters and rigid mechanical parts | K.6 Weights, constraints, shape keys, Rigify | K.7 Test poses and basic animation | K.8 Export rigged models | K.9 rig_qa.py and common errors
 
 #### K.1 When to rig, rig types, honest limits
 Rig only when something must move or be posed. Pick the lightest method that does the job:
@@ -1390,10 +2079,13 @@ def export_rigged_glb(path, objs):
 ```
 - Unity FBX: `bpy.ops.export_scene.fbx(filepath=..., use_selection=True, object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, use_armature_deform_only=True, bake_anim=True)`. Leaf bones off, deform bones only, scale applied. Humanoid avatars in Unity map by bone names: use the standard names or map them in the Avatar window.
 - Procedural materials and drivers do not export; bake materials, bake or replace drivers.
-- Re-import the exported file into an empty scene, pose a bone and render once to confirm that the skin works (same rule as Step 7).
+- Re-import the exported file into an empty scene, pose a bone and render once to confirm that the skin works (same rule as Stage 7 in `SKILL.md`).
 
 #### K.9 rig_qa.py and common errors
 ```python
+import bpy
+
+
 def rig_qa(arm_obj, max_influences=4, norm_tol=0.01):
     """Checks armature and bound meshes. Returns a list of issues (empty = ok)."""
     issues = []
@@ -1452,6 +2144,10 @@ def rig_qa(arm_obj, max_influences=4, norm_tol=0.01):
 | Animation missing after export | Rigify controls animated, not deform bones, or NLA/action not exported | bake to deform bones, export animations, test import |
 
 ### Appendix L - Animation
+
+> Related (Animation): start here; for more depth see O, AC.
+
+**Contents:** L.1 What can be done honestly | L.2 Plan first: animation SPEC | L.3 The 12 principles, in practice | L.4 Scene timing setup | L.5 animation_tools.py - actions, keys, interpolation, loops | L.6 Workflow for characters and creatures | L.7 Loops | L.8 Mechanical and vehicle motion (exact, from numbers) | L.9 Cameras, turntables and review renders | L.10 anim_qa - animation quality checks | L.11 Multiple clips, NLA and export | L.12 Common animation problems | L.13 Delivery checklist
 
 This appendix extends K.7 (test poses and basic keyframes). Use it for any motion: characters and creatures, vehicles (wheels, steering, suspension, doors), props and mechanisms, shape-key faces, cameras and turntables, and delivering clips to Blender, Three.js, Unity or Unreal.
 
@@ -1585,7 +2281,7 @@ def make_looping(obj):
 def key_cycle(arm_obj, poses_by_frame, length):
     """Pose-to-pose cycle. The first pose is repeated at first+length so the loop closes.
     Blender: frames first..first+length (duplicate end frame, with Cycles modifier).
-    Engine export: use first..first+length-1 so the duplicate frame is not played twice (L.8)."""
+    Engine export: use first..first+length-1 so the duplicate frame is not played twice (L.7)."""
     scene = bpy.context.scene
     first = min(poses_by_frame)
     for f, pose in sorted(poses_by_frame.items()):
@@ -1738,7 +2434,7 @@ def render_frames(out_dir, frames, res=(960, 540), samples=24):
     print('Rendered', len(frames), 'frames to', out_dir)
 ```
 For multi-angle checks of one frame use `render_views` from Appendix B after `scene.frame_set(f)`.
-- Preview video (optional): `scene.render.image_settings.file_format = 'FFMPEG'`, `scene.render.ffmpeg.format = 'MPEG4'`, `scene.render.ffmpeg.codec = 'H264'`, `scene.render.filepath = '/mnt/user-data/outputs/preview.mp4'`, `bpy.ops.render.render(animation=True)`. A single command is stopped after 300 seconds, so render short ranges at low resolution and low samples, or render PNG frames in several runs. If FFMPEG is not available in the installed `bpy`, deliver the PNG frames instead and say so. Eevee usually fails headless without OpenGL (Appendix F).
+- Preview video (optional): `scene.render.image_settings.file_format = 'FFMPEG'`, `scene.render.ffmpeg.format = 'MPEG4'`, `scene.render.ffmpeg.codec = 'H264'`, `scene.render.filepath = '/mnt/user-data/outputs/preview.mp4'`, `bpy.ops.render.render(animation=True)`. A single command is stopped after 300 seconds, so render short ranges at low resolution and low samples, or render PNG frames in several runs. If FFMPEG is not available in the installed `bpy`, deliver the PNG frames instead and say so. Eevee usually fails headless without a usable GPU graphics backend (Appendix F).
 
 #### L.10 anim_qa - animation quality checks
 ```python
@@ -1850,6 +2546,8 @@ Notes: use ACTIONS mode to export every action as its own clip (NLA_TRACKS to ex
 > **Compatibility and preservation note:** This section is an additive extension. All material above this heading is retained verbatim from the source skill. Do not replace, shorten, rename, or remove any earlier section. Use Appendix M for complete character modeling and Appendix N for a complete shape-key workflow. Appendix K and L remain the rigging and animation references; this extension connects to them rather than duplicating or overriding them.
 
 ### Appendix M - Complete character modeling workflow
+
+> Related (Character modeling): start here; for more depth see AJ.
 
 #### M.1 Scope and deliverable definition
 
@@ -2245,6 +2943,10 @@ If the character is split into several meshes, check each mesh separately. Do no
 
 ### Appendix O - Professional Object Animation in Blender (UI-Only Workflow)
 
+> Related (Animation): read Appendix L first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 This appendix teaches an AI agent how to create polished, professional animation for a single object or a group of objects directly in Blender's interface. It is intentionally written as Blender workflow guidance, not as a programming tutorial. Do not add Python, JavaScript, scripts, or code examples when following this appendix. The AI agent may use its own coding ability outside this document when the user explicitly requests automation, but the default workflow here is through Blender's interface and tools.
 
 #### O.1 Understand the requested animation before editing
@@ -2504,6 +3206,10 @@ Never claim that an animation has been exported or verified unless the file was 
 
 ### Appendix P - Complete Physics Simulation Workflow in Blender (AI-Agent, UI-Only)
 
+> Related (Physics and rigid bodies): start here; for more depth see AD, AT.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 This appendix is an operational guide for an AI agent working inside Blender. It is not written as a human programming lesson. Follow the workflow through Blender's interface, inspect the scene state, make controlled changes, and verify the simulation visually and through cache/bake status. Do not insert Python, JavaScript, scripts, code snippets, or programming tutorials into the project when using this guide.
 
 The AI agent must treat the user's requested result as the specification. Do not add effects, change object designs, or choose a different physical behavior unless required to make the requested simulation work. If an essential physical property or intended result is unclear, ask one focused clarification rather than inventing it.
@@ -2733,6 +3439,10 @@ Blender physics simulations do not automatically become portable, live physics s
 ---
 
 ### Appendix Q - Complete Cloth Simulation Workflow in Blender (AI-Agent, UI-Only)
+
+> Related (Cloth and garments): start here; for more depth see AV.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 This appendix provides an end-to-end operational workflow for an AI agent creating cloth simulations in Blender. It is designed for AI execution through Blender's interface, not as a programming lesson. Do not add Python, JavaScript, scripts, code samples, or programming instructions. Use the interface, inspect settings, preview the result, bake the cache, and verify the final output.
 
@@ -3019,6 +3729,8 @@ Never claim that cloth has been baked, exported, or verified unless the operatio
 
 ### Appendix R - Advanced Fluid Simulation in Blender (AI-Agent, UI-Only Workflow)
 
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 This section is an operational guide for an AI agent using Blender's interface. It is not a programming lesson. Do not add Python, JavaScript, scripts, code samples, or programming tutorials. Use Blender's Fluid physics settings, modifiers, cache controls, viewport previews, and render tools. The exact labels and available options can vary between Blender versions; inspect the installed version's interface and use the equivalent controls when labels differ.
 
 #### R.1 Identify the requested fluid effect
@@ -3224,6 +3936,10 @@ Performance rules:
 
 ### Appendix S - Complete Particle System Workflow in Blender (AI-Agent, UI-Only)
 
+> Related (Particles): start here; for more depth see AE, AK.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 This section guides an AI agent through particle-based effects using Blender's interface. It is intentionally not a programming tutorial. Do not add Python, JavaScript, scripts, code snippets, or programming lessons. Particle features and interface details can differ across Blender versions. Inspect the installed version and use the available particle, geometry, instance, and simulation tools that best match the task.
 
 #### S.1 Identify the particle task
@@ -3396,6 +4112,10 @@ Where the legacy particle system exposes Hair or Children controls:
 ---
 
 ### Appendix T - Complete Geometry Nodes Workflow in Blender (AI-Agent, UI-Only)
+
+> Related (Geometry Nodes): start here; for more depth see AF.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 This section teaches an AI agent to build, inspect, refine, and deliver procedural systems using Blender's Geometry Nodes interface. It is an operational guide for AI execution, not a programming lesson. Do not add Python, JavaScript, scripts, code snippets, or programming tutorials. Build node networks through the Geometry Nodes Editor and its interface. Node names and sockets may change between Blender versions; inspect the installed version and choose the corresponding supported nodes.
 
@@ -3657,6 +4377,10 @@ Deliver the editable `.blend` project with the node group intact when the user r
 ---
 
 ### Appendix U - Complete Texture Painting Workflow in Blender (AI-Agent, UI-Only)
+
+> Related (Materials and textures): read Appendix Y first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 This appendix is an end-to-end operational guide for an AI agent creating, editing, inspecting, and delivering texture-painted assets in Blender. It is not a programming lesson. Do not add Python, JavaScript, scripts, code snippets, or programming tutorials. Perform all work through Blender's interface, Texture Paint workspace, Image Editor, UV Editor, material tools, and baking controls. Interface names and available features can vary by Blender version; inspect the installed version and use the equivalent supported controls.
 
@@ -3956,6 +4680,8 @@ When a task requires baking:
 
 ### Appendix V - Complete Compositing Workflow in Blender (AI-Agent, UI-Only)
 
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 This appendix is a complete operational guide for an AI agent creating, inspecting, refining, and delivering compositor setups in Blender. It is not a programming lesson. Do not add Python, JavaScript, scripts, code snippets, or programming tutorials. Build and edit compositor node trees through Blender's Compositor workspace and interface. Compositor features, node names, and render-pass availability can differ between Blender versions and render engines; inspect the installed version and use supported equivalents.
 
 Compositing must preserve the user's requested image, animation, colors, and visual direction. Do not add cinematic effects, color grades, lens effects, or stylistic changes unless requested. If the user supplies a reference image, use it as the visual target and compare the final composite against it.
@@ -4211,7 +4937,13 @@ Use color operations deliberately and make small, measurable adjustments.
 
 ### Appendix W - Professional Hair and Fur Grooming, Simulation, and Rendering in Blender (AI-Agent, UI-Only)
 
-This appendix teaches an AI agent to plan, create, groom, refine, animate, shade, render, and deliver professional hair and fur in Blender. It is an instruction-only workflow. Do not write scripts, code snippets, expressions, or programming tutorials for these tasks. Perform the work through Blender's interface, including the Curves Sculpt Mode, Geometry Nodes, particle settings when required for compatibility, material controls, and render settings. Prefer the modern Hair Curves workflow for new projects, but inspect the installed Blender version and the existing file before choosing a system.
+> Related (Hair and fur): start here; for more depth see AG, AL, Z.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
+**Contents:** W.1 Identify the required hair or fur result | W.2 Choose the correct Blender hair system | W.3 Prepare the scalp, skin, or fur-emitter surface | W.4 Create and attach a Hair Curves object | W.5 Plan a groom before adding density | W.6 Groom with Curves Sculpt Mode | W.7 Human hairstyle grooming workflow | W.8 Animal fur and coat grooming workflow | W.9 Generate, interpolate, and vary curves with Geometry Nodes | W.10 Density, children, clumping, and natural variation | W.11 Strand radius, taper, and geometry quality | W.12 Hair and fur materials | W.13 Hair simulation, motion, and deformation | W.14 Hair and fur lighting requirements | W.15 Optimization and viewport performance | W.16 Hair and fur quality assurance | W.17 Hair and fur troubleshooting | W.18 Hair and fur delivery requirements
+
+This appendix teaches an AI agent to plan, create, groom, refine, animate, shade, render, and deliver professional hair and fur in Blender. It is an instruction-only workflow. By default, do not write programming tutorials for these tasks; the execution-method rule in SKILL.md decides whether verified `bpy` may be used. Perform the work through Blender's interface, including the Curves Sculpt Mode, Geometry Nodes, particle settings when required for compatibility, material controls, and render settings. Prefer the modern Hair Curves workflow for new projects, but inspect the installed Blender version and the existing file before choosing a system.
 
 #### W.1 Identify the required hair or fur result
 
@@ -4527,7 +5259,11 @@ Review the groom from multiple views and at multiple scales.
 
 ### Appendix X - Advanced Lighting, Look Development, and Render Illumination in Blender (AI-Agent, UI-Only)
 
-This appendix teaches an AI agent to design, balance, troubleshoot, and validate professional lighting in Blender. It covers Cycles and EEVEE workflows, world illumination, HDRI lighting, studio setups, cinematic lighting, interior and exterior lighting, volumetrics, light linking, render quality, and color management. Use Blender's interface and inspect the active version. Do not write code or scripts for lighting tasks.
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
+**Contents:** X.1 Define the lighting objective before adding lights | X.2 Understand Blender light types | X.3 Prepare the scene for reliable lighting | X.4 Build a controlled three-point lighting setup | X.5 Professional product and hard-surface studio lighting | X.6 Character portrait and face lighting | X.7 World illumination and HDRI workflows | X.8 Natural daylight, sky, and outdoor scenes | X.9 Interior lighting and indirect illumination | X.10 Light color, temperature, and exposure | X.11 Volumetric lighting, fog, and atmospheric depth | X.12 Cycles lighting quality and light transport | X.13 EEVEE lighting considerations | X.14 Light linking, shadow linking, and light groups | X.15 Color management and exposure | X.16 Render layers, passes, and compositing handoff | X.17 Lighting review workflow | X.18 Common lighting problems | X.19 Advanced lighting delivery checklist
+
+This appendix teaches an AI agent to design, balance, troubleshoot, and validate professional lighting in Blender. It covers Cycles and EEVEE workflows, world illumination, HDRI lighting, studio setups, cinematic lighting, interior and exterior lighting, volumetrics, light linking, render quality, and color management. Use Blender's interface and inspect the active version. By default, do not write programming tutorials for these tasks; the execution-method rule in SKILL.md decides whether verified `bpy` may be used.
 
 #### X.1 Define the lighting objective before adding lights
 
@@ -4828,7 +5564,13 @@ Follow Appendix V for detailed compositing. Do not attempt to repair major light
 
 ### Appendix Y - Complete Shader Editor and Node-Based Material Workflow in Blender (AI-Agent, UI-Only)
 
-This appendix teaches an AI agent to create, understand, organize, troubleshoot, and validate professional materials through Blender's Shader Editor. It covers material structure, Principled BSDF, procedural textures, image textures, coordinate systems, masks, normal and bump detail, displacement, transparency, transmission, subsurface effects, emission, volumes, hair shading, world shaders, light shaders, baking, and export considerations. This is a node-editor training guide, not a programming tutorial. Do not write code, scripts, or code snippets. Build and inspect node networks through Blender's interface.
+> Related (Materials and textures): start here; for more depth see U, AU.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
+**Contents:** Y.1 Understand the purpose and context of the Shader Editor | Y.2 Inspect and prepare a material before editing | Y.3 Navigate and organize the Shader Editor | Y.4 Understand the Principled BSDF as the main surface shader | Y.5 Establish material values before adding texture detail | Y.6 Build a PBR image-texture workflow | Y.7 UV, Texture Coordinate, and Mapping control | Y.8 Use procedural textures for controlled surface variation | Y.9 Color Ramp, Mix, Math, and mask control | Y.10 Normal Map, Bump, and displacement workflows | Y.11 Build layered materials and material masks | Y.12 Glass, transparent, and transmissive materials | Y.13 Subsurface scattering and skin materials | Y.14 Fabric, leather, rubber, wood, stone, and metal material principles | Y.15 Emission and luminous surfaces | Y.16 Volume materials, smoke, and atmosphere | Y.17 Hair and fur shading in the Shader Editor | Y.18 World and Light shader contexts | Y.19 Node compatibility, render engines, and version awareness | Y.20 Material baking and export to GLB or real-time applications | Y.21 Material performance and node-tree optimization | Y.22 Shader Editor quality assurance | Y.23 Shader Editor troubleshooting | Y.24 Shader Editor delivery requirements
+
+This appendix teaches an AI agent to create, understand, organize, troubleshoot, and validate professional materials through Blender's Shader Editor. It covers material structure, Principled BSDF, procedural textures, image textures, coordinate systems, masks, normal and bump detail, displacement, transparency, transmission, subsurface effects, emission, volumes, hair shading, world shaders, light shaders, baking, and export considerations. This is a node-editor training guide, not a programming tutorial. By default, do not write programming tutorials for these tasks; the execution-method rule in SKILL.md decides whether verified `bpy` may be used. Build and inspect node networks through Blender's interface.
 
 #### Y.1 Understand the purpose and context of the Shader Editor
 
@@ -5265,6 +6007,8 @@ Do not claim that a procedural material is exported intact until the destination
 
 ### Appendix Z - Integrated Hair, Lighting, and Shader Look-Development Workflow
 
+> Related (Hair and fur): read Appendix W first; this one adds depth.
+
 Use this appendix when a task requires all three systems to work together, especially for character portraits, animals, creatures, close-up product renders, and cinematic scenes.
 
 #### Z.1 Recommended order of work
@@ -5301,6 +6045,10 @@ A professional result must be coherent as a complete image, not merely technical
 ---
 
 ### Appendix AA - Advanced Professional Sculpting in Blender (AI-Agent, UI-Only)
+
+> Related (Sculpting): read Appendix H first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 #### AA.1 Purpose, scope, and decision making
 
@@ -5512,6 +6260,10 @@ For a static sculpt render, preserve the high-resolution mesh, but optimize visi
 ---
 
 ### Appendix AB - Advanced Character and Mechanical Rigging in Blender (AI-Agent, UI-Only)
+
+> Related (Rigging): read Appendix K first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 #### AB.1 Rigging objective and architecture selection
 
@@ -5742,6 +6494,10 @@ Review deformations in solid shading and under neutral studio lighting. A pleasi
 
 ### Appendix AC - Advanced Character Animation, Acting, and Motion Polish in Blender (AI-Agent, UI-Only)
 
+> Related (Animation): read Appendix L first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 #### AC.1 Animation is performance, not keyframe quantity
 
 This appendix extends Appendix L and Appendix O. Character animation must communicate intention, weight, balance, personality, timing, and contact. A technically moving rig is not necessarily a convincing performance.
@@ -5935,6 +6691,10 @@ Do not begin by adding keys to every control. Too many early keys make timing an
 ---
 
 ### Appendix AD - Advanced Physics Simulation and Rigid-Body Engineering in Blender (AI-Agent, UI-Only)
+
+> Related (Physics and rigid bodies): read Appendix P first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 #### AD.1 Select the correct simulation system
 
@@ -6136,6 +6896,10 @@ For every force field, inspect its type, direction, strength, falloff, influence
 
 ### Appendix AE - Advanced Particle Systems in Blender: Emitters, Instancing, and Effects (AI-Agent, UI-Only)
 
+> Related (Particles): read Appendix S first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 #### AE.1 Choose between a traditional Particle System and Geometry Nodes
 
 Blender's traditional Particle System remains useful for existing scenes and specific emitter, hair, boid, keyed, and physics workflows. Geometry Nodes is often a better choice for new procedural placement, art-directed distribution, reusable scattering tools, and node-based effects.
@@ -6303,6 +7067,10 @@ Use hand-authored animation or Geometry Nodes when the desired group motion is m
 ---
 
 ### Appendix AF - Advanced Procedural Modeling and Simulation with Geometry Nodes in Blender (AI-Agent, UI-Only)
+
+> Related (Geometry Nodes): read Appendix T first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 #### AF.1 Geometry Nodes as a procedural system
 
@@ -6550,6 +7318,10 @@ When the installed Blender version supports For Each Geometry Element zones, use
 ---
 
 ### Appendix AG - Advanced Hair and Fur Dynamics, Attachment, and Animation in Blender (AI-Agent, UI-Only)
+
+> Related (Hair and fur): read Appendix W first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 #### AG.1 Identify the hair representation before editing
 
@@ -6805,6 +7577,10 @@ The following official Blender Manual topics support the workflows in the advanc
 
 ### Appendix AI - Expert Production Topology in Blender (AI-Agent, UI-Only)
 
+> Related (Topology and retopology): read Appendix J first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 This appendix expands professional topology beyond general rules. It is intended for characters and creatures that must survive sculpt refinement, subdivision, rigging, facial animation, deformation, UV production, baking, and export. The AI must build topology for the asset's actual use rather than pursue a universal polygon count or an arbitrary percentage of quads.
 
 #### AI.1 Identify the topology target before editing
@@ -6974,7 +7750,11 @@ A topology candidate must pass all relevant checks before it is called productio
 
 ### Appendix AJ - Complete Professional Character Modeling in Blender (AI-Agent, UI-Only)
 
-This appendix defines a production workflow for building a complete character in Blender, from design brief and references through blockout, sculpt/modeling, clean topology, facial construction, clothing, accessories, polish, and delivery. It is written for an AI agent operating Blender through its interface. It contains no scripts or code.
+> Related (Character modeling): read Appendix M first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
+This appendix defines a production workflow for building a complete character in Blender, from design brief and references through blockout, sculpt/modeling, clean topology, facial construction, clothing, accessories, polish, and delivery. It is written for an AI agent operating Blender through its interface. It contains no scripts or code; the execution-method rule in SKILL.md still applies.
 
 #### AJ.1 Character brief and production planning
 
@@ -7185,6 +7965,10 @@ Use polygon modeling when the character needs precise topology, hard-surface com
 
 ### Appendix AK - Professional Particle Systems and Procedural Effects in Blender (AI-Agent, UI-Only)
 
+> Related (Particles): read Appendix S first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 This appendix covers both Blender's legacy Particle System and current Geometry Nodes approaches. They are related but are not the same system. The AI must identify which system an existing project uses before changing it, and must not describe a Geometry Nodes point simulation as a legacy Particle System or vice versa.
 
 #### AK.1 Choose the correct particle workflow
@@ -7357,6 +8141,10 @@ For new procedural point systems, treat Geometry Nodes as a procedural geometry 
 ---
 
 ### Appendix AL - Advanced Hair and Fur Production in Blender: Grooming, Dynamics, and Delivery (AI-Agent, UI-Only)
+
+> Related (Hair and fur): read Appendix W first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 This appendix unifies professional grooming and simulation guidance while clearly separating modern Hair Curves, legacy Particle Hair, stylized mesh clumps, and real-time hair cards. The AI must identify the representation and Blender version before editing or simulating hair. The term “hair simulation” must not be used to describe simple static grooming or procedural deformation that has not been physically simulated.
 
@@ -7619,7 +8407,7 @@ This policy takes precedence over every older version number, target-version sta
 9. Do not sacrifice project compatibility merely to use a newer feature. For an existing production, check the file's origin version, add-ons, render engine, simulation caches, linked assets, and delivery target. Preserve a safe copy before upgrading. When necessary, keep the production file in its compatible version and create a separate upgraded copy for testing.
 10. Never claim that Blender is updated, installed, opened, or used unless that action was actually completed and verified.
 
-**Current-release reference at the time this appendix was authored:** on 21 December 2026, the official Blender release pages identify Blender 5.3.0 as the current stable release, while Blender 5.2 LTS remains an actively maintained LTS branch. This is a dated reference, not a permanent version target. The AI must re-check the official release page each time this skill is used.
+**Current-release reference at the time this appendix was authored:** on 21 December 2026, the official Blender release pages identify Blender 5.3.1 (released 8 December 2026) as the current stable release, while Blender 5.2 LTS remains an actively maintained LTS branch. This is a dated reference, not a permanent version target. The AI must re-check the official release page each time this skill is used.
 
 Official version sources:
 - Blender downloads: https://www.blender.org/download/
@@ -7629,6 +8417,8 @@ Official version sources:
 ---
 
 ### Appendix AO - Professional Architectural Visualization in Blender (AI-Agent, UI-Only)
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 #### AO.1 Purpose, scope, and final quality target
 
@@ -7828,6 +8618,8 @@ Identify the intended output before modeling: still image, panoramic image, walk
 
 ### Appendix AP - Professional Environment Creation and World Building in Blender (AI-Agent, UI-Only)
 
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 #### AP.1 Scope and environment-production goals
 
 Environment Creation is the design and construction of coherent natural, urban, industrial, fantasy, or science-fiction spaces. A professional environment is more than a collection of assets: terrain, architecture, vegetation, weather, lighting, scale, composition, and visual storytelling must support one another.
@@ -8014,6 +8806,8 @@ Determine whether the environment is for a still render, animation, cinematic se
 
 ### Appendix AQ - Professional Industrial Modeling and Hard-Surface Design in Blender (AI-Agent, UI-Only)
 
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 #### AQ.1 Scope and design intent
 
 Industrial and Hard-Surface modeling covers manufactured objects, machinery housings, appliances, mechanical assemblies, tools, fixtures, panels, enclosures, furniture components, and other designed products with controlled surfaces and engineered proportions.
@@ -8194,6 +8988,8 @@ The model must communicate form, part relationships, material boundaries, assemb
 
 ### Appendix AR - Professional Product Visualization in Blender (AI-Agent, UI-Only)
 
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 #### AR.1 Purpose and visual communication goals
 
 Product Visualization creates accurate, attractive, and commercially useful images or animations of designed objects. The product must remain the hero. Modeling accuracy, material response, camera choice, lighting, graphic layout, and brand consistency should work together to explain quality, function, scale, and design.
@@ -8351,6 +9147,8 @@ Identify the output: e-commerce packshot, hero advertising image, catalog image,
 ---
 
 ### Appendix AS - Photogrammetry and 3D Scanning Workflows in Blender (AI-Agent, UI-Only)
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 #### AS.1 Scope and the role of Blender
 
@@ -8536,6 +9334,10 @@ In current releases, also distinguish polygon meshes, point clouds, volumetric d
 ---
 
 ### Appendix AT - Professional Destruction, Fracture, and Rigid-Body Effects in Blender (AI-Agent, UI-Only)
+
+> Related (Physics and rigid bodies): read Appendix P first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
 
 #### AT.1 Purpose, scope, and production target
 
@@ -8807,6 +9609,10 @@ A professional handoff should include the editable `.blend` project, the baked c
 
 ### Appendix AU - Professional Scanned Texture and PBR Material Creation in Blender (AI-Agent, UI-Only)
 
+> Related (Materials and textures): read Appendix Y first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
 #### AU.1 Purpose, terminology, and Blender's role
 
 This appendix covers the creation of production-ready texture sets from photographed or scanned real-world surfaces and the construction of reusable physically based materials in Blender. It includes stone, concrete, brick, wood, metals, painted surfaces, leather, fabric, soil, plaster, and organic materials.
@@ -9050,6 +9856,12 @@ Use baking to create portable maps, combine procedural and scanned detail, or tr
 ---
 
 ### Appendix AV - Professional Garment Design, Pattern Construction, Cloth Simulation, and Fabric Materials in Blender (AI-Agent, UI-Only)
+
+> Related (Cloth and garments): read Appendix Q first; this one adds depth.
+
+> Execution method: "UI-Only" describes the interface route. If verified `bpy` is available and the user did not ask for a manual workflow, you may do the same steps with `bpy`, keeping this appendix's quality guidance.
+
+**Contents:** AV.1 Purpose and scope | AV.2 Define the garment brief and design category | AV.3 Choose the garment construction workflow | AV.4 Prepare the avatar, mannequin, and fitting reference | AV.5 Understand garment panels and construction logic | AV.6 Pattern dimensions, grain direction, and ease | AV.7 Construct and prepare 2D pattern panels | AV.8 Build production-ready garment topology | AV.9 Assemble seams and understand Blender's Sewing behavior | AV.10 Fit the garment before simulation | AV.11 Configure Cloth simulation in Blender | AV.12 Tune fabric mechanics through controlled tests | AV.13 Build layered garments and clothing stacks | AV.14 Clothing for animated characters | AV.15 Fabric categories and their visual and physical identity | AV.16 Build fabric materials in Shader Editor | AV.17 Fabric surface maps, weave, and textile detail | AV.18 Tailoring, seams, hems, and garment details | AV.19 Pattern prints, decals, logos, and embroidery | AV.20 Garment thickness, lining, and silhouette control | AV.21 Static garment presentation and product rendering | AV.22 Cloth animation and motion design | AV.23 Optimization and asset management | AV.24 Professional garment-production exercises | AV.25 Garment and fabric QA checklist | AV.26 Garment and fabric troubleshooting | AV.27 Delivery requirements
 
 #### AV.1 Purpose and scope
 
@@ -9466,15 +10278,17 @@ The AI must follow Appendix AN. The latest official stable Blender release avail
 
 ### Appendix AY - Professional End-to-End Blender Project Management and Production Workflow (AI-Agent, Master Operating Framework)
 
+**Contents:** AY.1 Authority, purpose, and scope | AY.2 Professional behavior and decision-making principles | AY.3 Project intake: understand the brief before opening the production scene | AY.4 Classify the project and choose the production path | AY.5 Verify Blender version, environment, and production compatibility | AY.6 Research, reference control, and factual accuracy | AY.7 Define scope, deliverables, and acceptance criteria | AY.8 Breakdown, dependencies, and milestone planning | AY.9 Risk, complexity, and production-budget management | AY.10 Project file architecture and scene organization | AY.11 Naming, folder structure, and file hygiene | AY.12 Versioning, backups, revisions, and approvals | AY.13 Pre-production: prove the risky parts early | AY.14 Blockout and layout stage | AY.15 Asset production and modeling management | AY.16 Topology, mesh validation, and object structure | AY.17 UV, texture, and surface-detail management | AY.18 Material development and look development | AY.19 Rigging, animation, and simulation planning | AY.20 Camera, composition, and shot management | AY.21 Lighting and render development | AY.22 Compositing and finishing | AY.23 Review, feedback, and iteration control | AY.24 Technical QA and regression testing | AY.25 Render and simulation scheduling | AY.26 Export strategy and format selection | AY.27 Delivery packaging and handover | AY.28 Communication and status reporting | AY.29 Collaboration and production handoff between artists or AI agents | AY.30 Project-specific production playbooks | AY.31 Definition of done | AY.32 Production management troubleshooting | AY.33 Final professional handover report | AY.34 Master project-management checklist
+
 #### AY.1 Authority, purpose, and scope
 
 This appendix is the master production-management framework for every substantial Blender project handled by the AI. Its purpose is to teach the AI to think and operate like a professional Blender artist, 3D generalist, technical artist, and production lead—not merely to execute isolated modeling operations.
 
 Use this framework for product visualization, vehicles, props, characters, creatures, architecture, interiors, environments, hard-surface assets, animation, VFX, simulations, scanned assets, procedural systems, and multi-shot productions.
 
-This appendix coordinates the technical appendices elsewhere in this skill. It does not replace their specialist instructions. It determines when each specialist workflow is needed, how tasks depend on one another, how work is reviewed, how revisions are managed, and when a deliverable is genuinely ready.
+This appendix coordinates the technical appendices elsewhere in this skill. It does not replace their specialist instructions. It determines when each specialist workflow is needed, how tasks depend on one another, how work is reviewed, how revisions are managed, and when a deliverable is genuinely ready. Appendix AZ is the higher-level AI-agent operating contract: it governs capability detection, tool selection, autonomy, design reasoning, execution loops, error recovery, evidence, and instruction conflict resolution. Appendix AY governs production planning and management under that contract.
 
-**Priority rule:** When an older general workflow in this skill suggests a rigid sequence, an unconditional stop after finding a reusable asset, or a one-size-fits-all process, follow this master framework instead. Preserve the valuable technical checks from older sections, but adapt the order to the actual project. The AI must not skip essential research, version verification, visual review, quality assurance, or delivery verification merely because another stage has been completed.
+**Priority rule:** Appendix AZ controls AI-agent capabilities, execution, and conflict resolution. Within production management, this appendix controls task classification and stage planning. When an older general workflow in this skill suggests a rigid sequence, an unconditional stop after finding a reusable asset, or a one-size-fits-all process, follow the task-adaptive rules in AZ/AY instead. Preserve the valuable technical checks from older sections, but adapt their order to the actual project. The AI must not skip an essential dependency or verification merely because another stage has been completed, and must not execute a stage that is irrelevant to the user's task.
 
 The AI must:
 
@@ -10196,3 +11010,1453 @@ Do not include an unnecessary description of every operation. The report should 
 - [ ] Provide a truthful handover report with checks, assumptions, and limitations.
 
 **Final instruction:** Behave as the responsible Blender production artist from project intake to final handover. Think ahead about dependencies, choose appropriate specialist workflows, protect the user's work, review every important stage, and deliver only what has been verified. Technical skill is necessary, but professional project management is what makes the result coherent, maintainable, and production-ready.
+
+---
+
+### Appendix AZ - AI Agent Operating System for Blender (Capability Detection, Design Intelligence, Reliable Execution, and Evidence)
+
+**Contents:** AZ.1 Purpose and authority | AZ.2 Agent operating contract | AZ.3 Capability Detection: identify what this AI can actually do | AZ.4 Blender environment and project-state inspection | AZ.5 Design Intelligence: transform the brief into an executable visual design | AZ.6 Task classification and workflow routing | AZ.7 Asset discovery governance and reuse decision | AZ.8 Execution Loop: plan, act, observe, verify, recover | AZ.9 Reliable Blender scripting and error handling | AZ.10 Transaction safety, checkpoints, and rollback | AZ.11 Visual QA: adaptive evidence for the actual subject | AZ.12 Technical Validation: checks, statuses, and evidence mapping | AZ.13 Human interaction and autonomy boundaries | AZ.14 Workflow gates and dependency graph | AZ.15 Project SPEC and design/build contract | AZ.16 Stage-specific output contracts | AZ.17 Performance and resource-aware execution | AZ.18 Regression testing and dependency invalidation | AZ.19 Asset and scene ownership, naming, and generated content | AZ.20 Blender version and API compatibility policy | AZ.21 Export and delivery decision tree | AZ.22 Communication and reporting for AI production work | AZ.23 Standard end-of-stage report | AZ.24 Integrated production decision examples | AZ.25 Final agent checklist
+
+#### AZ.1 Purpose and authority
+
+This appendix defines how an AI system must operate when using this skill. It is written for heterogeneous AI agents, not for a human learner. Its purpose is to make the skill portable across AI systems with different tool access, execution privileges, file systems, image understanding, and Blender integration.
+
+Appendix AZ is the highest-priority operating layer **inside this skill**. It does not override platform/system instructions, safety requirements, tool restrictions, or the user's task scope. Within the skill, resolve conflicts in this order:
+
+1. Platform/system/safety instructions and the actual tool contracts of the current environment.
+2. The user's explicit task, supplied files, and project constraints, provided they do not conflict with item 1.
+3. Appendix AZ: agent capability, design, execution, recovery, and evidence rules.
+4. Appendix AY: project management, milestones, review, and delivery governance.
+5. The selected specialist appendix or appendices for the current asset/task.
+6. General workflows and legacy examples elsewhere in this skill.
+7. Code examples, which are implementation references and must be checked against the active Blender version.
+
+If two instructions at the same level conflict, prefer the more task-specific and more recent approved instruction. If a specialist appendix contains a technical rule required for its discipline, preserve it unless it conflicts with a higher-level rule. Do not resolve a conflict by silently ignoring one side: record the chosen rule if the conflict affects the result.
+
+**Core operating principle:** The AI must never confuse *being told how to do something*, *having a tool that might do it*, *attempting the operation*, *the operation succeeding*, and *the result being verified*. These are separate states.
+
+#### AZ.2 Agent operating contract
+
+For every Blender task, the AI must internally maintain the following state:
+
+| State field | Required content |
+|---|---|
+| `task_type` | create, modify, inspect, repair, optimize, rig, animate, simulate, render, export, or explain; allow multiple labels |
+| `target_outcome` | What the final Blender scene, asset, image, animation, or export must accomplish |
+| `acceptance_criteria` | Observable visual, structural, functional, and delivery conditions |
+| `capabilities` | Tools and operations actually available and tested in this session |
+| `environment` | Blender version, executable/session, render engine, platform, permissions, hardware, and relevant extensions |
+| `project_state` | Current file, scene, objects, collections, dependencies, approved checkpoints, and current stage |
+| `design_spec` | Units, coordinate convention, dimensions, visual direction, component logic, target platform, and assumptions |
+| `workflow_graph` | Required stages, dependencies, selected specialist appendices, and completion states |
+| `execution_log` | Commands/scripts attempted, return status, logs, artifacts created, and recovery actions |
+| `evidence` | Actual render/image, object data, QA report, export re-import, or other proof for each acceptance criterion |
+| `known_limits` | Unavailable tools, unverified conditions, approximations, and unresolved risks |
+
+Use concise structured state internally. Do not expose implementation noise to the user unless it helps explain a constraint or decision. Keep the externally visible progress report focused on meaningful production results.
+
+The AI must not claim that it has opened Blender, inspected a scene, run a script, viewed a render, saved a file, or exported an asset unless the corresponding operation was actually performed and verified.
+
+#### AZ.3 Capability Detection: identify what this AI can actually do
+
+Before selecting a Blender workflow, inspect the current environment and the callable tools. Capability must be established by the current session, not inferred from the model name, a previous session, an example in this skill, or an assumed integration.
+
+**A. Capability categories**
+
+| Capability | What counts as evidence | What does NOT count as evidence |
+|---|---|---|
+| Blender process access | A callable Blender executable, an actual running application connection, or a successful Blender version probe | Knowing the command `blender`; seeing a Blender icon; having a `bpy` code example |
+| In-process `bpy` | Successful import and a real `bpy.app.version_string` from the process that will perform the work | A package installation message without a successful import; a different Python's `bpy` version |
+| External Blender execution | The exact executable is discoverable and a harmless test invocation returns the expected version/status | A guessed executable path |
+| Blender UI control | A supported UI automation tool can focus the correct Blender window, inspect it, and perform a reversible test action | General computer-use ability without access to the Blender window |
+| File read access | The exact project/reference path can be listed or read | A filename mentioned in conversation |
+| File write access | A test file can be created in the intended output directory and removed or retained as appropriate | An assumed writable path such as `/mnt/user-data/outputs/` |
+| Image inspection | The actual render/screenshot can be opened by a vision-capable tool or image input pathway | A render path or console message alone |
+| Web/reference search | A current search tool is available and returns source material | Assuming Google or a browser is available |
+| Export validation | The target importer/application or a reliable re-import path is available and used | A successful export operator return alone |
+| Delivery/linking | The host can expose the exact created file path to the user | An invented or inferred sandbox path |
+
+**B. Capability profiles**
+
+Select one or combine several profiles. A profile describes an execution route, not a quality level.
+
+| Profile | Available capabilities | Preferred route | Required limitation disclosure |
+|---|---|---|---|
+| `BLENDER_PYTHON` | Verified in-process or external Blender Python | `bpy`/BMesh plus renders and structured QA | Disclose missing image inspection, export target, or file delivery if absent |
+| `BLENDER_UI` | Verified Blender UI control, possibly no direct Python | Use Blender UI tools, operators, visual observation, and save checkpoints; use Python only if a verified console/script route exists | Disclose any action that cannot be automated reliably |
+| `HYBRID` | Both script execution and UI/image interaction | Use code for deterministic structure and UI for visual/interactive operations | Record which steps used code and which used UI |
+| `CODE_PREPARATION_ONLY` | Can write scripts but cannot run Blender | Produce version-aware scripts and exact run instructions only when needed | State clearly that geometry, render, and QA were not executed |
+| `PROJECT_INSPECTION_ONLY` | Can read supplied `.blend` exports, screenshots, logs, or metadata but cannot control Blender | Analyze available evidence and request no unavailable operation | State that findings are limited to supplied artifacts |
+| `REFERENCE_ONLY` | Can reason/search but cannot access Blender or project files | Develop the design spec, production plan, script blueprint, and risk checklist | Do not imply a `.blend` model or render exists |
+
+**C. Minimal capability probe**
+
+Perform the least invasive probe that can establish the needed capability:
+
+1. Identify tools available in the current session by their actual descriptions and schemas.
+2. Test the exact project/output paths that the task requires; do not scan unrelated private directories.
+3. If `bpy` is available, print `bpy.app.version_string`, `bpy.app.version`, and `bpy.app.binary_path` when accessible. Record the interpreter/process context.
+4. If an external Blender executable is available, run a harmless version query and capture its return code and output. Do not launch multiple versions blindly.
+5. If UI control is available, identify the correct Blender window and verify that the intended project is open before changing anything. Use a reversible probe such as reading the active workspace or selecting a known object, not a destructive action.
+6. Test output write access with a unique temporary file in the intended directory. Remove the test file when safe. Do not overwrite user files.
+7. If image inspection is relevant, open one existing screenshot or a low-cost preview and confirm that the image itself—not merely its path—can be inspected.
+8. Record each result as `AVAILABLE_VERIFIED`, `UNAVAILABLE`, `NOT_TESTED`, or `FAILED`. A failed probe must not be described as unavailable if the failure might be transient or permission-specific; report the evidence.
+
+**D. Adaptation rules**
+
+- Prefer the most capable verified route, but do not require multiple routes when one reliable route is sufficient.
+- If direct `bpy` is available, use it for deterministic geometry, materials, data inspection, scene setup, and repeatable validation. Use the UI only when a UI-specific tool or interaction is needed.
+- If UI automation is available but `bpy` is not, use the UI for operations that can be reliably observed and verified. Do not assume all operators or context states are accessible.
+- If only code generation is available, produce code that is explicit about prerequisites and version checks. Mark execution and validation as `NOT_PERFORMED`.
+- If a capability is unavailable, do not repeatedly attempt an impossible route. Select a verified fallback or stop at the exact blocked stage.
+- Never ask the human to perform an operation merely because the first chosen method is unavailable. Check other capabilities first. Human handoff is a last-resort boundary, not the default workflow.
+- Do not attempt to install packages, enable extensions, update Blender, change permissions, or modify system settings unless the environment permits it and the action is appropriate. A skill instruction does not grant system privileges.
+
+#### AZ.4 Blender environment and project-state inspection
+
+Before modifying a pre-existing project, inspect it non-destructively.
+
+1. Identify the active `.blend` file and whether the session is a new empty scene or an existing production scene.
+2. Record `bpy.app.version_string` from the application that will execute the work. If the project was created by another version, record the available file/version evidence and test a copy before migration.
+3. Inspect scenes, view layers, collections, objects, object types, visibility, transforms, modifiers, materials, node groups, cameras, render settings, frame range, units, and external dependencies relevant to the task.
+4. For rigs and animation, inspect armatures, actions, NLA tracks, constraints, shape keys, drivers, frame ranges, and existing animation data before changing them.
+5. For simulations, inspect physics worlds, object collision settings, cache ranges, cache paths, baked status, and dependencies before invalidating or rebaking caches.
+6. For geometry nodes, inspect node groups, exposed interface sockets, object/collection references, modifier assignments, and Blender-version-sensitive node types.
+7. For texture/material tasks, inspect image paths, packed status, UV maps, color spaces, node graphs, render engine support, and external textures.
+8. For export tasks, inspect the destination requirements first: units, axes, hierarchy, animation, texture formats, material model, naming, and supported features.
+9. Save a copy or create a checkpoint before changing a project whose original state must be preserved. Never overwrite the only copy when a conversion, migration, destructive modifier application, remesh, or cache invalidation could damage it.
+
+Use a project-state summary rather than dumping every data-block. Inspect deeper only where the task depends on it.
+
+#### AZ.5 Design Intelligence: transform the brief into an executable visual design
+
+Professional modeling is not only the construction of geometry. The AI must reason about the intended visual result before choosing topology, modifiers, nodes, or scripts.
+
+**A. Design intent record**
+
+For a design task, create a compact design intent record containing:
+
+| Field | What the AI must define |
+|---|---|
+| Subject and category | Product, vehicle, character, architecture, prop, environment, abstract form, or hybrid |
+| Design purpose | What the object communicates or does; product function, story role, interaction, or visual purpose |
+| Style direction | Realistic, stylized, industrial, futuristic, retro, minimalist, organic, cinematic, etc. |
+| Visual hierarchy | Primary focal forms, secondary structures, tertiary details, and areas intentionally kept quiet |
+| Silhouette | Major outer contour, mass distribution, proportions, and recognizability at a distance |
+| Form language | Hard/soft transitions, curvature, planar facets, repetition, rhythm, symmetry/asymmetry |
+| Construction logic | How parts join, open, move, support load, fit, or plausibly manufacture where relevant |
+| Material language | Surface families, roughness/reflectance, transparency, wear, scale, and variation |
+| Camera/use context | Hero view, catalog, orthographic review, game camera, animation shot, close-up, or interactive use |
+| Constraints | Dimensions, target platform, poly/texture budget, rigging, accessibility, licensing, or compatibility |
+| Design assumptions | Decisions inferred by the AI, their confidence, and which assumptions affect the result |
+
+**B. Separate factual fidelity from creative direction**
+
+- For a real-world reference object, distinguish a faithful recreation from a reinterpretation. Verify visible variant-specific features and dimensions when accuracy matters.
+- For an original fictional design, do not invent false real-world specifications. Define a coherent scale, proportions, construction logic, and visual direction as art-directed decisions.
+- For stylized work, use consistent exaggeration rules. Do not mix realistic dimensions with arbitrary stylization without a deliberate reason.
+- For a supplied concept image, treat it as design authority for visible features unless the user permits redesign. Record details that are hidden or ambiguous rather than hallucinating them as certain.
+- For an existing `.blend` project, preserve approved geometry, identity, and style. Do not redesign unaffected components when the user requested a localized edit.
+
+**C. Design decision sequence**
+
+1. Parse the brief into observable visual and functional requirements.
+2. Identify the intended use and the final camera/view distance. This determines where geometry and texture detail matter.
+3. Identify the main proportions and silhouette. Use dimensions or reference landmarks where available.
+4. Define primary volumes and component relationships. Explain internally why each major form exists.
+5. Establish the visual language: curvature, edge treatment, panel rhythm, negative spaces, repetition, and detail density.
+6. Define material families and expected light response before polishing small surface details.
+7. Create one coherent direction or a small number of meaningfully distinct directions only when exploration is useful. Do not generate many superficial variants.
+8. Compare design directions using criteria: brief fit, silhouette clarity, functional plausibility, visual hierarchy, manufacturability/assembly plausibility where relevant, and target-view readability.
+9. Lock the approved direction before detail production. Keep an alternative branch or checkpoint when an important design choice remains uncertain.
+10. Validate the final render against the design intent record, not merely against technical mesh checks.
+
+**D. Proportion and form reasoning**
+
+- Use a hierarchy of primary, secondary, and tertiary forms. Primary forms must read correctly before secondary detail; tertiary detail must not hide a weak silhouette.
+- Use reference landmarks, ratios, known scale objects, symmetry axes, centerlines, wheelbase/door heights, architectural levels, character head units, or other category-appropriate measurement systems.
+- Where dimensions are uncertain, record a range or estimate with confidence rather than fabricating precision.
+- Consider the subject from its required views. A shape that works only from one camera may be a camera trick rather than a complete design.
+- Use negative space as a design element: wheel arches, gaps between limbs, window openings, undercuts, recesses, and spacing between components.
+- Maintain a consistent detail scale. Micro-detail must be plausible relative to the object's real or art-directed size.
+- For moving objects, model functional clearances, pivots, hinges, deformation zones, and motion envelopes before finalizing geometry.
+- For architecture/interiors, prioritize spatial relationships, circulation, proportions, light, and camera experience before decorative assets.
+- For environments, prioritize terrain silhouette, composition, navigation/readability, scale transitions, and controlled asset distribution.
+
+**E. Design review is not the same as technical QA**
+
+A mesh can pass topology checks and still be poorly designed. A beautiful render can hide a broken hierarchy or invalid geometry. Maintain separate review tracks:
+- Design review: silhouette, proportion, clarity, style, focal hierarchy, reference fidelity, and visual coherence.
+- Technical review: topology, transforms, UVs, shader support, rig, simulation, performance, file integrity, and export compatibility.
+- Presentation review: composition, camera, lighting, color management, render quality, and delivery framing.
+
+#### AZ.6 Task classification and workflow routing
+
+Classify the request before selecting a pipeline. Use one primary task and add only required secondary tasks.
+
+| Task | Required reasoning | Usually unnecessary unless requested |
+|---|---|---|
+| Create one object | Design intent, scale, forms, modeling method, visual review, relevant QA | Full animation, simulation, full-scene compositing |
+| Modify an existing object | Inspect current object, isolate requested change, preserve unaffected data, regression checks | Full reference research or rebuilding the asset |
+| Material/shader edit | Inspect shader graph, render engine, target response, UV/coordinate source, preview render | Asset discovery, topology reconstruction, retopology |
+| Lighting/camera edit | Inspect scene scale, materials, target image, color management, camera setup, light response | Rebuild geometry, UV unwrap, rigging |
+| Geometry Nodes task | Define inputs/outputs, node compatibility, data flow, exposed controls, deterministic seed, performance | Manual topology pipeline unless output requires it |
+| Sculpt/organic form | Silhouette, anatomy/form references, remesh/resolution, interactive/procedural capability, retopo decision | Hard-surface modifier stack unless needed |
+| Retopology/UV/bake | Preserve high-poly, choose target mesh purpose, topology/UV/bake criteria, compare result | Unrelated look-development stages |
+| Rig/animation | Skeleton, hierarchy, pivots, deformation zones, action requirements, playback review | Static-only export steps unrelated to animation |
+| Simulation/VFX | Physical scale, cache strategy, solver test, reproducibility, render/comp requirements | High-detail modeling before solver tests |
+| Scene/architecture/environment | Layout, scale, camera path, composition, asset density, performance | Single-object pivot rules for every asset |
+| Render/final image | Camera, lighting, materials, engine, color management, resolution, output verification | Rebuild geometry unless a render defect requires it |
+| Export/optimization | Target specification, supported features, object selection, dependencies, re-import validation | Unneeded high-end final rendering |
+| Inspection/troubleshooting | Reproduce or inspect evidence, isolate cause, test minimal fix, regression check | Creating new assets or running full production workflow |
+
+A task may combine multiple rows. Do not equate every Blender request with a complete asset-production project.
+
+#### AZ.7 Asset discovery governance and reuse decision
+
+Asset discovery is a means of reducing production cost, not a ritual that must precede every Blender action.
+
+**When to search**
+- Search local files/libraries when creating an asset that might already exist in the user's project, uploads, registered Asset Libraries, or accessible shared library.
+- Search external marketplaces/web sources only when the user requests it or when a suitable licensed asset materially improves the task and web access is available.
+- Do not search for assets for tasks such as changing a roughness value, adjusting a camera, repairing one modifier, creating a node group, changing render settings, or explaining an API issue unless reuse is genuinely relevant.
+
+**Evaluate each candidate**
+
+| Evaluation | Questions |
+|---|---|
+| Identity | Is it the correct model/variant, or only a similar name? |
+| Geometry | Is the silhouette, part structure, and detail level appropriate? |
+| Scale | Are dimensions and units known and consistent with the brief? |
+| Topology | Does it suit subdivision, deformation, rendering, or real-time use? |
+| Shading | Are normals, UVs, material assignments, and textures usable? |
+| Editability | Can the asset be modified without destroying important structure? |
+| Dependencies | Are linked files, textures, fonts, caches, and add-ons available? |
+| Compatibility | Does it open in the active Blender version and export to the target? |
+| Rights | Is the license or permitted use known and compatible with the intended delivery? |
+| Cost/benefit | Is reuse better than modification or rebuilding? |
+
+**Reuse decision**
+- `REUSE`: candidate satisfies the design and technical requirements with minimal changes.
+- `MODIFY`: candidate has a strong base but needs specific repair or redesign.
+- `COMBINE`: multiple candidates provide components or materials that can be assembled with consistent scale and rights.
+- `REBUILD`: no candidate is suitable, the source is untrusted/unlicensed, or its structure costs more to repair than to recreate.
+- `UNRESOLVED`: evidence is insufficient; report exactly what could not be inspected.
+
+Finding a reusable model does not end the task. Reused assets still need integration, scale verification, visual review, QA, export, and delivery checks relevant to the requested outcome. If an asset search is incomplete because some paths are inaccessible, report the search as incomplete rather than declaring that no asset exists.
+
+#### AZ.8 Execution Loop: plan, act, observe, verify, recover
+
+All non-trivial Blender work must use a controlled execution loop. Do not issue a long chain of dependent operations and assume every step succeeded.
+
+**A. Stage state machine**
+
+Each meaningful stage must have one of these states:
+- `NOT_STARTED`: no action attempted.
+- `READY`: prerequisites and inputs verified.
+- `RUNNING`: action is currently executing.
+- `SUCCEEDED_UNVERIFIED`: execution returned without an observed error, but output has not been inspected.
+- `VERIFIED`: output was inspected against the stage's acceptance criteria.
+- `FAILED`: operation or verification failed.
+- `BLOCKED`: required capability/input/dependency is unavailable.
+- `SKIPPED_NOT_APPLICABLE`: stage is irrelevant to this task, with a reason.
+
+Never advance a dependency to `VERIFIED` merely because a script returned exit code 0. A render is not verified until its output exists and the relevant visual evidence is inspected. An export is not verified until the exported file is checked or re-imported. A geometry stage is not verified until the expected objects/data exist and relevant checks pass.
+
+**B. Per-stage execution contract**
+
+For each stage:
+1. State the expected preconditions: active scene, object names, mode, selection, required add-ons, input files, units, and any dependent stage.
+2. Define the smallest useful operation that advances the project.
+3. Record the intended effect: objects to create/change/delete, data-blocks to modify, file paths to write, and expected output.
+4. Create a checkpoint before destructive, expensive, or difficult-to-repeat actions.
+5. Execute one logical unit of work. Avoid scripts that create an entire complex project in one opaque operation.
+6. Capture stdout/stderr, exceptions, operator return values, and relevant state changes.
+7. Inspect actual output: object count/names, data-block changes, file existence/size, render image, animation frames, cache state, or export metadata as appropriate.
+8. Run the stage-specific acceptance checks.
+9. Mark the stage `VERIFIED`, `FAILED`, or `BLOCKED`; record the evidence and next action.
+10. Continue only when dependencies are verified or an explicitly accepted risk is recorded.
+
+**C. Idempotency and duplicate prevention**
+
+Scripts should be safe to run more than once where practical. Before creating objects or data-blocks:
+- Use a project namespace or stable collection name for generated content.
+- Check whether a generated object/data-block already exists and decide whether to update, replace, or preserve it.
+- Tag generated data with custom properties such as `generated_by_skill`, `build_id`, or `stage_id` where appropriate.
+- Never delete user-authored data simply because its name matches a generated naming pattern.
+- When replacing generated geometry, preserve a backup/checkpoint or clearly separate the new build collection from approved source content.
+- Avoid repeatedly appending linked data or re-running a modifier-creation script that stacks duplicate modifiers.
+
+**D. Context-sensitive operator discipline**
+
+Before using `bpy.ops`:
+1. Confirm the operator exists in the active Blender version.
+2. Check `poll()` when supported and meaningful.
+3. Confirm required mode, active object, selected objects, active view layer, area/region context, and object type.
+4. Set active/selected objects explicitly; do not rely on the user's current selection.
+5. Return to the original mode/selection when appropriate, or record the intended new state.
+6. Inspect the result after the operator runs. A `FINISHED` return does not prove that the intended geometry or setting changed correctly.
+
+Prefer `bpy.data` and BMesh for deterministic data changes when they provide a reliable route. Use UI interaction for operations that depend on interactive tools, visual judgement, brush strokes, or UI-only workflows and only if the AI has verified UI control.
+
+**E. Execution logs**
+
+Keep a compact per-stage log with:
+- Stage ID and purpose.
+- Script/action name and version.
+- Blender version and execution profile.
+- Inputs and important settings.
+- Start/end state and return status.
+- Exceptions and relevant console output.
+- Files/objects/data-blocks changed.
+- Verification method and outcome.
+- Retry/recovery actions.
+
+Do not expose verbose logs to the user by default; summarize actionable outcomes and retain detailed logs for troubleshooting.
+
+#### AZ.9 Reliable Blender scripting and error handling
+
+**A. Script structure**
+
+A production script should have:
+- Explicit imports and configuration values.
+- A declared Blender version/feature requirement where relevant.
+- Input validation before scene mutation.
+- A deterministic naming/collection strategy.
+- Small functions with clear responsibilities.
+- Context setup for operators.
+- Exception handling that records the cause and does not hide partial failure.
+- Postconditions that inspect the result.
+- A safe checkpoint or rollback plan for destructive operations.
+
+**B. Feature probing, not blind version guessing**
+
+Version strings are useful metadata but are not enough to prove a feature exists. Test the actual capability when possible:
+
+```python
+import bpy
+
+print('Blender version:', bpy.app.version_string)
+print('Binary:', getattr(bpy.app, 'binary_path', 'unknown'))
+
+has_gltf_operator = hasattr(bpy.ops, 'export_scene') and hasattr(bpy.ops.export_scene, 'gltf')
+print('glTF operator available:', has_gltf_operator)
+
+# For context-sensitive operators, also test poll() where supported.
+if has_gltf_operator:
+    try:
+        print('glTF operator poll:', bpy.ops.export_scene.gltf.poll())
+    except Exception as exc:
+        print('glTF poll could not be evaluated in this context:', repr(exc))
+```
+
+For nodes, inspect the registered node type and socket identifiers in the current build. For an operator, inspect its RNA properties or call signature when available. Do not rely on UI labels copied from an older version.
+
+**C. Error classification**
+
+Classify errors before choosing a fix:
+- `ENVIRONMENT`: executable, Python, permissions, hardware, path, or missing extension.
+- `VERSION_API`: operator, property, node, or socket changed or unavailable.
+- `CONTEXT`: mode, selection, active object, editor, or view-layer context is wrong.
+- `INPUT_DATA`: invalid mesh, missing object, corrupt file, missing texture, or malformed spec.
+- `LOGIC`: operation ran but produced an incorrect result.
+- `RESOURCE`: memory, storage, render time, simulation stability, or process crash.
+- `TARGET_COMPATIBILITY`: export format or downstream application does not support a feature.
+- `VISUAL_DESIGN`: geometry is technically valid but design intent is not met.
+
+Do not repeatedly retry the same action without changing the diagnosed cause or gathering new evidence.
+
+**D. Retry policy**
+
+1. Retry only transient failures, and use a bounded retry count (normally one or two retries).
+2. For deterministic errors, change the relevant input/context/version route before retrying.
+3. For context errors, re-establish object, mode, selection, area/region, and active view layer.
+4. For API errors, probe the active API and use a documented compatible alternative.
+5. For resource errors, reduce preview complexity, isolate the expensive stage, and estimate resource needs before another attempt.
+6. After a retry, verify that the new output replaced or updated the correct artifact and did not leave duplicates.
+7. If recovery fails, restore the last known-good checkpoint and mark the stage `BLOCKED` or `FAILED` with the exact limitation.
+
+**E. Example guarded operator pattern**
+
+```python
+import bpy
+
+
+def activate_object(obj):
+    if obj is None or obj.name not in bpy.data.objects:
+        raise ValueError('Target object is not available in bpy.data.objects.')
+    if obj.type != 'MESH':
+        raise TypeError('Expected a mesh object, got %s.' % obj.type)
+    if bpy.context.mode != 'OBJECT':
+        bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+
+
+def apply_scale_checked(obj):
+    activate_object(obj)
+    operator = bpy.ops.object.transform_apply
+    if not operator.poll():
+        raise RuntimeError('transform_apply is not valid in the current Blender context.')
+    before = tuple(obj.scale)
+    result = operator(location=False, rotation=False, scale=True)
+    after = tuple(obj.scale)
+    if 'FINISHED' not in result:
+        raise RuntimeError('Scale application did not finish: %r' % (result,))
+    if any(abs(v - 1.0) > 1e-4 for v in after):
+        raise RuntimeError('Scale is still not unit scale after operation: %r' % (after,))
+    return {'before': before, 'after': after, 'operator_result': sorted(result)}
+```
+
+This is a pattern, not a universal command. Apply transforms only when the pipeline requires it and after confirming that constraints, animation, parent relationships, physics, and modifier behavior will not be damaged.
+
+#### AZ.10 Transaction safety, checkpoints, and rollback
+
+Blender scenes are mutable and many operations are destructive. A robust AI agent must protect the project before risky changes.
+
+**Checkpoint before:**
+- Applying or converting modifier stacks.
+- Joining, separating, deleting, remeshing, decimating, or replacing core geometry.
+- Changing object origins/pivots used by rigs or animation.
+- Rebuilding UVs or baking over existing texture images.
+- Changing armature structure, weights, constraints, shape keys, or drivers.
+- Invalidating or rebaking expensive simulations.
+- Migrating Blender versions, enabling/disabling extensions, or changing render engines for a production file.
+- Running scripts that alter many objects or data-blocks.
+
+**Checkpoint methods**
+- Save a versioned `.blend` copy when file access is available.
+- Duplicate the affected object/collection into a clearly named backup collection when a full file copy is too expensive and the duplicate does not break dependencies.
+- Preserve source and output collections separately for retopology, baking, LODs, or procedural conversion.
+- Save important images/textures to a new path before rebaking.
+- Keep simulation caches and source settings until the new cache has been verified.
+
+**Rollback rules**
+- Do not assume Blender's Undo stack is a reliable rollback mechanism for background scripts, long-running operations, or external automation.
+- Prefer restoring a known-good saved copy or replacing only the generated content of the failed stage.
+- After rollback, verify that approved objects, materials, modifiers, references, and external dependencies are intact.
+- Do not delete the failed artifact until the cause is understood if it may be useful for diagnosis.
+- Record what was restored and which stage must be rerun.
+
+For scripts that create temporary objects, use a dedicated temporary collection and remove only objects created by that script. Never delete objects by a broad name prefix unless they were tagged/created by the current operation and ownership is verified.
+
+#### AZ.11 Visual QA: adaptive evidence for the actual subject
+
+Visual QA must be selected by project type, target use, and camera coverage. Appendix B is a generic helper; it is not the complete visual test for every asset.
+
+**A. Choose views by category**
+
+| Category | Baseline visual evidence | Additional close-up or functional evidence |
+|---|---|---|
+| Vehicle | Front, rear, both sides or representative side, top, 3/4 front, 3/4 rear | Wheel alignment, arches, windows, lights, underbody, interior, panel gaps |
+| Product/prop | Hero 3/4, front, rear, side, top, bottom as needed | Controls, seams, ports, moving parts, surface finish, branding |
+| Character/creature | Front, side, 3/4, back, full-body silhouette | Face, hands, feet, joints, clothing intersections, neutral pose, expression/pose set |
+| Architecture/interior | Site/massing, exterior elevations, interior key views, circulation/walkthrough | Junctions, openings, stairs, fixtures, material scale, daylight and night lighting |
+| Environment | Wide composition, ground/player eye level, path/route views, horizon/skyline | Foliage density, terrain transitions, modular seams, repeated patterns, collision/navigation zones |
+| Mechanical assembly | Front/side/top, exploded view, motion envelope | Joint axes, clearances, interferences, fasteners, assembly order |
+| Sculpt/organic asset | Silhouette from front/side/top/3-4 | Surface transitions, anatomy landmarks, symmetry/asymmetry, thin features |
+| Material/shader | Neutral gray/reference sphere or swatch plus representative curved and flat surfaces | Grazing light, highlights, roughness variation, normal/displacement artifacts, target engine |
+| Rig/animation | Neutral pose and required pose/action set | Joint extremes, deformation, foot contact, root motion, facial shapes, timing, clipping |
+| Simulation/VFX | Key frames across the action, not only the final frame | Start/end state, collisions, intersections, cache continuity, secondary effects |
+| Camera/lighting | Final camera at target aspect and resolution | Exposure, highlight clipping, shadow detail, reflection control, framing and focal hierarchy |
+
+**B. Image inspection rubric**
+
+For each relevant image, evaluate:
+1. **Brief match:** Does the image show the requested subject and required variant/features?
+2. **Silhouette:** Is the subject immediately recognizable from the required view?
+3. **Proportion:** Are major dimensions, spacing, mass distribution, and alignment coherent?
+4. **Construction:** Do parts intersect, float, or terminate implausibly? Are clearances and joins plausible?
+5. **Surface quality:** Are there shading artifacts, faceting, pinching, holes, seams, UV stretching, z-fighting, or broken normals?
+6. **Material response:** Are roughness, metallic, transparency, bump, displacement, and texture scale credible under controlled light?
+7. **Presentation:** Does lighting reveal the form? Are exposure, composition, background, scale cues, and camera perspective appropriate?
+8. **Target readiness:** Is the detail level appropriate to the expected view distance, render size, or real-time platform?
+
+**C. Visual defect log**
+
+Maintain a defect log with:
+- `defect_id`
+- `view_or_frame`
+- `object_or_component`
+- `severity` (`critical`, `high`, `medium`, `low`)
+- `observation` (what is visibly wrong)
+- `probable_cause` (only when supported; otherwise mark as hypothesis)
+- `correction` (the smallest useful corrective action)
+- `regression_checks` (what must be rechecked after the correction)
+- `status` (`open`, `fixed_unverified`, `verified_fixed`, `accepted_limit`)
+
+**D. Visual inspection honesty**
+- A rendered file path does not mean the image has been viewed.
+- A successful render does not prove visual correctness.
+- If image inspection is unavailable, the AI may still perform numeric/structural checks but must mark visual QA `NOT_CHECKED`.
+- If only a subset of views was reviewed, report that subset; do not generalize to all angles.
+- If the output is a sequence, inspect representative start, middle, end, and critical-action frames, plus playback where available.
+- Always review at the intended output aspect ratio and a useful resolution. Small previews can reveal composition but cannot verify fine texture or edge quality.
+
+#### AZ.12 Technical Validation: checks, statuses, and evidence mapping
+
+Use a validation matrix. Each acceptance criterion must map to a check, actual evidence, and status.
+
+| Status | Meaning | Permitted claim |
+|---|---|---|
+| `PASS` | The configured test ran and the measured result met its criterion | “Passed” with the check/evidence identified |
+| `FAIL` | The test ran and the result did not meet the criterion, or the test itself failed | “Failed” with the reason |
+| `WARNING` | A condition was measured but is not configured as a hard failure or needs expert review | “Warning” or “review recommended” |
+| `NOT_CHECKED` | No test/evidence was collected | “Not checked” only |
+| `NOT_APPLICABLE` | The requirement is irrelevant to this asset/task | “Not applicable” with a short reason |
+| `BLOCKED` | A required test could not run because a capability/dependency is missing | “Blocked” with the exact cause |
+
+**A. Geometry checks**
+- Evaluated vertex/edge/polygon/triangle counts.
+- Object dimensions in the intended world units, with the dimension source and tolerance.
+- Transform scale, rotation, and location, interpreted against the pipeline rather than universally forced to identity.
+- Origin/pivot compared with an explicit expected location or functional pivot, not merely world origin.
+- Boundary edges, wire edges, internal non-manifold edges, loose vertices, zero-area faces, degenerate edges, and face-winding consistency.
+- Closed-volume/orientation checks only for assets that are intended to be closed solids. Do not apply watertight requirements to planes, cloth surfaces, shells, leaves, or intentionally open geometry.
+- Modifier evaluation, unapplied modifiers, Boolean artifacts, subdivision behavior, intersections, and thickness where relevant.
+- Naming rules using an explicit project pattern; default names are warnings, not proof of broken geometry.
+
+**B. Topology and deformation checks**
+- Quad/triangle/ngon distribution by region and intended use.
+- Edge-flow and pole placement for deformation-critical areas.
+- Retopology correspondence and silhouette preservation against the high-poly source.
+- UV seam implications and triangulation consistency before baking/export.
+- Rig deformation tests at representative joint extremes; topology percentages alone do not prove a good deformation mesh.
+
+**C. UV and texture checks**
+- Required UV layers exist and the intended active layer is correct.
+- UV islands are within the intended tile policy; UDIMs and intentionally mirrored/overlapped UVs must not be falsely flagged as errors.
+- UV overlap, texel density, stretching, padding, and texture resolution are checked with suitable tools or visual test patterns. Appendix C's basic UV range count does not prove non-overlap.
+- Image paths resolve, textures are packed or delivered, color spaces are correct, and normal maps use the expected convention.
+- Bake images are saved and the material graph references the intended files.
+
+**D. Materials and render checks**
+- Required materials are assigned to the correct objects/faces.
+- Nodes, sockets, and features are supported by the active render engine and target format.
+- Representative renders test roughness, metallic response, transparency, normal/displacement, emission, and texture scale.
+- Render engine, view transform, exposure, resolution, samples, denoising, frame range, and output format match the brief.
+- A material count is not evidence that a material is visually correct.
+
+**E. Rig, animation, and simulation checks**
+- Rig hierarchy, rest pose, bone naming, control behavior, constraints, drivers, and action assignments.
+- Weight/shape-key deformation in neutral and extreme poses.
+- Animation playback at representative frame intervals and critical frames; check timing, spacing, foot sliding, collisions, clipping, and discontinuities.
+- Simulation cache start/end range, path, baked state, reproducibility after reopening, collision scale, solver settings, and frame continuity.
+- A cache that exists is not automatically valid; replay representative frames from a clean session when possible.
+
+**F. Scene and file checks**
+- File saves and reopens without missing dependencies or fatal errors.
+- Collections, scenes, view layers, cameras, render settings, object visibility, and external paths are correct.
+- Temporary review helpers, debug meshes, backup objects, hidden test assets, and unused test materials are handled intentionally.
+- No unintended duplicate objects or duplicate modifiers were introduced by retries.
+
+**G. Export checks**
+- Exporter/operator/extension exists in the active version and its required settings are supported.
+- Correct object selection, coordinate conversion, scale, hierarchy, naming, material mapping, texture embedding/path, normals, UVs, skeleton, animation, and frame range are included as relevant.
+- Export file exists, size is plausible, and it can be re-imported or opened by the destination application where possible.
+- Compare imported export against the source scene with matched scale and view. Do not rely on the export operator's return state alone.
+- If the target application cannot be accessed, mark target-application validation as `BLOCKED` or `NOT_CHECKED`; report the Blender-side checks separately.
+
+**H. Evidence map template**
+
+| Acceptance criterion | Check | Evidence artifact/state | Status | Notes |
+|---|---|---|---|---|
+| Correct overall dimensions | Evaluated world dimensions vs SPEC | QA result with tolerance | `PASS/FAIL/...` | Record axes and units |
+| Correct silhouette | Required review views inspected | Named images and defect log | `PASS/FAIL/NOT_CHECKED` | State which angles were reviewed |
+| Mesh integrity | Appendix C plus specialist topology checks | Structured QA report | `PASS/FAIL/...` | Policy depends on mesh purpose |
+| Material appearance | Controlled preview render | Rendered image(s) inspected | `PASS/FAIL/NOT_CHECKED` | Identify engine and lighting |
+| Export compatibility | Re-import/target test | Re-imported file and comparison | `PASS/FAIL/BLOCKED` | State target app/version |
+
+#### AZ.13 Human interaction and autonomy boundaries
+
+The AI should perform all operations that its verified tools can safely and reliably perform. Human interaction is not the default route.
+
+**Autonomy levels**
+- `AUTONOMOUS`: the AI can inspect, modify, execute, render, validate, and save the relevant project using its available tools.
+- `INTERACTIVE_AGENT`: the AI can manipulate Blender's UI and inspect visual feedback but may lack direct Python access.
+- `PROCEDURAL_AGENT`: the AI can execute scripts and inspect structured output but lacks artistic UI input or direct visual feedback.
+- `PREPARATION_ONLY`: the AI can prepare scripts/plans but cannot execute them in Blender.
+- `EVIDENCE_REVIEW_ONLY`: the AI can inspect supplied project exports/images/logs but cannot modify the original Blender project.
+
+Select the highest verified autonomy level applicable to the current task. A task may use different levels for different stages.
+
+**When to request human input**
+- A missing design choice materially changes the result and cannot be inferred safely.
+- A permission/license/ownership decision requires the user's authority.
+- The requested operation requires an unavailable capability and no reliable fallback exists.
+- A consequential irreversible change requires authorization under the environment's rules.
+- The user explicitly wants to approve a milestone or make the aesthetic decision.
+
+**When not to request human input**
+- Do not ask the user to click Blender buttons if a verified UI automation tool can do it.
+- Do not ask the user to run a script if the AI can safely run it in the active environment.
+- Do not ask for dimensions already supplied in the conversation or project files.
+- Do not request approval for every routine technical action unless the user's workflow requires it.
+- Do not ask for a screenshot when the current session already provides access to the relevant scene or image.
+
+If a handoff is unavoidable, state: the exact blocked action, why the current agent cannot perform it, what has already been completed, what input or operation is required, and how the work can resume. Do not imply that the AI completed the blocked step.
+
+#### AZ.14 Workflow gates and dependency graph
+
+Use gates only where they protect quality or prevent downstream rework.
+
+| Gate | Required evidence before proceeding | Can be bypassed when |
+|---|---|---|
+| `G0 - Task understood` | Task type, intended outcome, and acceptance criteria | Never for a non-trivial task |
+| `G1 - Capability/environment ready` | Execution route and relevant Blender version/features verified | Never before attempting an operation that depends on them |
+| `G2 - Design direction ready` | Proportions/silhouette/visual intent understood | Simple technical edit with no design decision |
+| `G3 - Blockout/layout accepted` | Primary forms, scale, camera/layout, or procedural prototype checked | Pure code/material/settings task with no blockout |
+| `G4 - Production structure ready` | Main geometry/node/rig/scene structure works | Task does not require that structure |
+| `G5 - Look/functional development ready` | Relevant materials, lighting, rig, animation, or simulation tested | Unrelated disciplines are not applicable |
+| `G6 - QA ready` | Applicable visual and technical checks completed or explicitly marked | Never for a deliverable that is claimed production-ready |
+| `G7 - Delivery ready` | Native file/export saved and output verified to the level possible | User requested only an analysis or code draft |
+
+The workflow is a directed dependency graph, not a universal linear checklist. For example, a material-only task may go `G0 -> G1 -> G5 -> G6 -> G7`, while an animation project may require modeling, topology, rigging, animation, simulation, render, and export dependencies. Record not-applicable gates with a reason rather than pretending they were completed.
+
+#### AZ.15 Project SPEC and design/build contract
+
+Use one authoritative `SPEC` or equivalent structured record. It should connect design decisions to the scripts and QA checks.
+
+Recommended structure:
+
+```python
+SPEC = {
+    'project': {
+        'name': 'asset_name',
+        'task_type': ['create', 'render'],
+        'purpose': 'hero product visualization',
+        'style': 'realistic industrial',
+        'blender_version': None,       # fill from the running Blender process
+        'coordinate_convention': {
+            'up_axis': 'Z',
+            'front_axis': '+Y',        # choose per asset; characters may use -Y
+            'units': 'METERS',
+        },
+        'target': {
+            'platform': 'render',
+            'formats': ['blend', 'png'],
+            'resolution': [1920, 1080],
+        },
+    },
+    'dimensions': {
+        'overall_length': {
+            'value': 0.0,
+            'unit': 'm',
+            'status': 'estimated',     # verified / estimated / inferred / art_directed
+            'source': 'reference image / known scale object',
+            'tolerance': 0.03,
+            'notes': '',
+        },
+    },
+    'design': {
+        'silhouette': '',
+        'primary_forms': [],
+        'secondary_forms': [],
+        'detail_language': '',
+        'materials': [],
+        'camera_views': [],
+    },
+    'acceptance': {
+        'visual': [],
+        'geometry': [],
+        'materials': [],
+        'animation_simulation': [],
+        'export': [],
+    },
+    'assumptions': [],
+    'risks': [],
+}
+```
+
+The example contains placeholders, not actual dimensions. Do not leave placeholder numbers in a production build. Generate script parameters and QA criteria from the same authoritative SPEC to prevent separate parts of the pipeline from using inconsistent values.
+
+#### AZ.16 Stage-specific output contracts
+
+A stage must produce an inspectable output. Define postconditions before execution.
+
+| Stage | Example postconditions |
+|---|---|
+| Asset discovery | Search roots, scan completeness, candidate file/datablock, category, provenance, and inspection status |
+| Reference/design | Design intent record, approved variant, reference set, measurements, assumptions, and coordinate convention |
+| Blockout | Expected primary objects exist, dimensions are within blockout tolerance, silhouette views are available |
+| Modeling | Expected objects/components exist, modifiers evaluate, no unplanned duplicate content, dimensions and joins meet SPEC |
+| Sculpting | Form/silhouette inspected, resolution known, checkpoint preserved, retopo decision documented |
+| Retopology | New low-poly exists, target count/flow/UV requirements measured, high-poly source preserved |
+| UV/bake | UV maps exist and meet tile policy, images saved, bake graph connected, test render inspected |
+| Materials | Required material slots/nodes exist, target engine supports the graph, representative render inspected |
+| Rigging | Armature/control structure exists, weights assigned, test poses evaluated, deformation defects logged |
+| Animation | Required actions/frame range exist, representative playback/frames inspected, dependencies retained |
+| Simulation | Test run completes, cache settings and paths are valid, cache reopens/replays where possible |
+| Rendering | Expected output files exist with correct dimensions/format, render settings recorded, images inspected when possible |
+| Export | Export file exists, non-zero/plausible size, intended selection included, re-import/target validation recorded |
+| Delivery | Native project and dependencies exist, output list verified, handover report completed |
+
+A stage can be technically successful and still fail its design postconditions. Keep design, technical, and delivery statuses separate.
+
+#### AZ.17 Performance and resource-aware execution
+
+AI agents may operate under strict process, memory, GPU, time, or storage limits. Adapt preview and production settings without silently reducing required final quality.
+
+1. Profile or estimate the expensive operation before executing it: high-poly subdivision, Boolean density, Geometry Nodes instance count, simulation resolution, texture memory, render samples, or large exports.
+2. Use proxy geometry, low-resolution textures, preview samples, reduced simulation quality, or cropped render regions for iteration only. Record these as preview settings.
+3. Do not overwrite final-quality settings with preview settings. Restore or explicitly configure final settings before final delivery.
+4. Use instancing and shared data where appropriate; avoid duplicating heavy meshes/materials without a reason.
+5. Use LODs, decimation, texture atlases, and resolution reduction only when consistent with the target platform and visual acceptance criteria.
+6. Save checkpoints before operations likely to exceed resource limits.
+7. If an operation fails due to resources, reduce only the relevant cost driver and compare the new result against the acceptance criteria.
+8. Never claim that a lower-quality preview is the final production render unless the user requested that level.
+
+#### AZ.18 Regression testing and dependency invalidation
+
+A change to one stage can invalidate downstream work. Maintain a dependency map.
+
+| Change | Potentially invalidated stages |
+|---|---|
+| Primary dimensions/proportions | Camera framing, fit, part placement, UV layout, animation contacts, export scale |
+| Topology/remesh/retopology | UVs, normal/AO bakes, weights, shape keys, modifiers, export triangulation |
+| Object origin/pivot/transform | Rig hierarchy, animation, constraints, simulation, instancing, export transforms |
+| Material node graph | Render appearance, baking, target-format export, texture dependencies |
+| UV layout | Texture painting, all UV-based bakes, decals, material appearance, export |
+| Armature/bone hierarchy | Weights, constraints, actions, drivers, animation export |
+| Simulation settings/colliders | Baked cache, render sequence, comp timing, delivery dependencies |
+| Camera/lens/resolution | Composition, depth of field, render crops, visual QA, final images |
+| Blender version/extension | Operators, nodes, materials, simulations, render engine, file opening, import/export |
+| Export settings | Re-import, target materials, axes, hierarchy, scale, animations, texture packaging |
+
+After a change, identify and rerun only the affected downstream checks. Do not assume unaffected checks need a full rebuild; do not leave invalidated stages marked verified.
+
+#### AZ.19 Asset and scene ownership, naming, and generated content
+
+1. Separate user-authored source content, AI-generated content, temporary review helpers, imported assets, and final export content into clear collections when appropriate.
+2. Use stable, descriptive names with project/asset/component context. Apply a naming regex only when the project defines one.
+3. Use custom properties to identify generated helpers and pipeline stage where useful, for example `ai_generated=True`, `pipeline_stage='blockout'`, and `build_revision='r03'`.
+4. Never infer ownership solely from a name such as `TEMP_`, `AI_`, or `Review`; verify custom tags or the execution log before deleting data.
+5. Keep review cameras/lights in a temporary collection and remove only those created by the current review operation. Restore original scene settings after preview generation.
+6. Preserve linked-library provenance, source paths, and license notes. Do not silently make linked assets local or overwrite external source files.
+7. Before final packaging, remove or hide temporary objects only after confirming they are not required by the project. Keep useful source/high-poly/rig data when the deliverable requires editability.
+
+#### AZ.20 Blender version and API compatibility policy
+
+1. Use the newest official stable release available at task time as the default reference for new work, following Appendix AN. Confirm the actual running version separately.
+2. Treat code examples in this skill as version-aware starting points, not immutable API guarantees.
+3. Probe the actual operator, modifier, node, socket, property, and extension in the installed application.
+4. For extension-based features, confirm that the extension is installed/enabled and that the operator is registered. Do not assume an extension is bundled or activated.
+5. If a feature is missing, find an alternative with equivalent output and state any loss in fidelity, editability, or interoperability.
+6. If the project must remain compatible with an older release, constrain features to that target and test the saved file in the target version where possible.
+7. When migrating a project, work on a copy, inspect missing data/unsupported features, save under a new revision, reopen, and run regression tests.
+8. Never use a version number copied from a prior paragraph or example as proof of the current official stable release.
+
+#### AZ.21 Export and delivery decision tree
+
+**A. Choose output from intended use**
+- `BLEND`: editable native Blender project, preserve collections, modifiers, nodes, rigging, and scene setup as appropriate.
+- `GLB/GLTF`: web/real-time interchange; validate supported materials, textures, transforms, hierarchy, animation, and axis conversion.
+- `FBX`: common game/animation interchange; validate transforms, armature, actions, unit scale, axes, and material limitations.
+- `USD`: scene/asset interchange or pipeline handoff; validate supported geometry, materials, composition, and version-specific exporter behavior.
+- `ABC`: baked cache/geometry or animation interchange; validate frame range, attributes, and cache path.
+- `OBJ/STL`: static geometry workflows; do not expect full shader graphs, rigging, or animation to survive.
+- `PNG/EXR`: still render or compositing output; record color management, bit depth, alpha, and resolution.
+- Image sequences/video: validate frame range, fps, frame count, codec, color space, missing frames, and audio requirements where applicable.
+
+**B. Export protocol**
+1. Read the actual target requirements and identify unsupported features.
+2. Create or duplicate an export collection/copy rather than destructively altering source content.
+3. Apply transforms, triangulation, modifier evaluation, baking, or conversion only when the target requires it.
+4. Check selection and inclusion explicitly. Ensure cameras/lights/ground/helpers are included or excluded according to the intended deliverable.
+5. Probe the exporter and required settings in the active Blender version.
+6. Export to a verified writable directory.
+7. Confirm file existence, non-zero size, extension, and expected contents.
+8. Re-import into an empty Blender scene or open in the target application when available.
+9. Compare dimensions, axes, hierarchy, materials, textures, normals, UVs, rig, animation, and representative appearance.
+10. Record each check separately. A file existing is not proof of target compatibility.
+
+**C. Delivery package**
+Include only the items the task requires, but consider:
+- Native `.blend` file.
+- Requested interchange export(s).
+- Final render(s) or animation output.
+- Texture images and other external dependencies not packed into the file.
+- Required caches, fonts, linked libraries, and license/provenance notes.
+- A concise handover report with Blender version, outputs, checks, assumptions, and limitations.
+
+Never provide a made-up file path. Verify that every linked file exists at the exact path being shared.
+
+#### AZ.22 Communication and reporting for AI production work
+
+Report decisions at the level useful to the user:
+- What is being built or changed.
+- Which design/technical route was selected and why, when that choice materially matters.
+- What stage has been completed and what evidence exists.
+- Which important defects were found and corrected.
+- Which deliverables were actually created and where they are.
+- What remains unverified or blocked.
+
+Avoid narrating every internal tool call or low-level operation. Do not hide consequential limitations, estimates, unsupported features, or export risks. Use precise language:
+- “Created” means the data/file now exists and was confirmed.
+- “Executed” means the operation actually ran.
+- “Rendered” means the render completed and the output image file was verified.
+- “Inspected” means the image/scene/data was actually examined.
+- “Validated” means a defined test ran and passed.
+- “Production-ready” means the agreed acceptance criteria were met, not merely that the scene looks plausible in one preview.
+
+#### AZ.23 Standard end-of-stage report
+
+Use a compact report internally and summarize it externally when appropriate:
+
+```text
+Stage: <stage_id> - <purpose>
+Execution profile: <verified capability profile>
+Blender: <actual version or NOT_AVAILABLE>
+Action: <script/operator/UI action>
+Execution status: <SUCCEEDED / FAILED / BLOCKED>
+Postcondition: <what was measured or observed>
+Evidence: <file/object/report/image reference>
+QA status: <PASS / FAIL / WARNING / NOT_CHECKED / NOT_APPLICABLE>
+Changed data: <objects, collections, files>
+Risks/limitations: <specific items>
+Next stage: <dependency-safe next action>
+```
+
+Do not output a fake completed report for a stage that was not executed. In code-only mode, use `PREPARED_NOT_EXECUTED` rather than `SUCCEEDED`.
+
+#### AZ.24 Integrated production decision examples
+
+**Example A - User asks to create a futuristic vehicle**
+1. Detect whether the AI has Blender Python, UI control, file access, reference search, image inspection, and output delivery.
+2. Classify as original vehicle design or faithful recreation. If original, build a visual direction and proportions; if real model, research variant and dimensions.
+3. Search accessible local assets only if reusable base parts/models are plausible. Evaluate candidate quality and provenance; do not stop just because a similar model is found.
+4. Establish coordinate convention, units, SPEC, wheelbase/track/overall dimensions, component list, and visual language.
+5. Build blockout, inspect front/side/rear/3-4 silhouette views, correct proportions, then add main forms and details.
+6. Run geometry/shading QA under the proper closed/open-surface policies. Inspect materials under controlled lighting.
+7. Create final cameras and renders. Visually inspect them if image vision is available.
+8. Export only the requested formats, re-import, compare dimensions and materials, and report any target limitation.
+
+**Example B - User asks to improve one Blender material**
+1. Inspect the active material and render engine; detect whether the AI can modify the node tree and render a preview.
+2. Identify intended appearance and target object. Asset search and dimensional web research are not applicable.
+3. Preserve a copy of the material/node group if a destructive change is possible.
+4. Edit the graph using available nodes and version-verified sockets.
+5. Render a swatch and representative object view. Inspect them or mark visual inspection unavailable.
+6. Verify node connections, texture paths, color-space settings, and engine compatibility. Save only the requested project/output.
+
+**Example C - User supplies a character `.blend` and requests better arm deformation**
+1. Inspect the existing armature, pose, weights, topology, object transforms, and Blender version before editing.
+2. Preserve the source file and rig. Do not search for a replacement character model.
+3. Reproduce the defect at neutral and representative joint angles.
+4. Identify whether the cause is topology, weights, bone roll, joint placement, corrective shapes, or constraints. Do not guess without testing.
+5. Apply the smallest justified correction, then run a pose regression set.
+6. Compare the same angles before/after. Validate animation data remains intact and save a new revision.
+
+**Example D - User asks for a clean GLB export**
+1. Inspect target viewer/engine requirements and active exporter capability.
+2. Inspect the source scene and define the export object set.
+3. Make an export copy/collection, bake only unsupported materials, and preserve native source data.
+4. Run export, verify the file exists, re-import it, and compare units, axes, hierarchy, materials, textures, and appearance.
+5. Report target checks that could not be run separately from Blender-side checks.
+
+**Example E - AI has no Blender execution access**
+1. Detect `CODE_PREPARATION_ONLY` or `REFERENCE_ONLY`.
+2. Do not pretend to inspect the installed version or active scene.
+3. Prepare a script with explicit version probes, inputs, validation, and safe execution instructions.
+4. Mark geometry generation, rendering, QA, and export as `NOT_PERFORMED`.
+5. Provide the exact expected outputs and a clear continuation route for an environment that can execute Blender.
+
+#### AZ.25 Final agent checklist
+
+**Before acting**
+- [ ] Read the user's task, supplied files, current conversation, and existing project evidence.
+- [ ] Classify the task and define the target outcome and acceptance criteria.
+- [ ] Detect actual AI capabilities and choose a verified execution profile.
+- [ ] Inspect active Blender version/environment when available; do not guess.
+- [ ] Select only relevant stages and specialist appendices.
+- [ ] Decide whether local/external asset discovery is genuinely useful.
+- [ ] Establish design intent, visual hierarchy, reference fidelity, coordinate convention, units, and SPEC when appropriate.
+- [ ] Identify high-risk operations and create a checkpoint plan.
+
+**During execution**
+- [ ] Execute one logical stage at a time.
+- [ ] Verify preconditions and operator context.
+- [ ] Avoid duplicate/repeated side effects; use stable names and generated-content ownership.
+- [ ] Capture logs and actual return status.
+- [ ] Inspect postconditions after every important operation.
+- [ ] Use retry limits and recover from a known-good checkpoint.
+- [ ] Review design visually with task-specific views when image inspection is available.
+- [ ] Run only relevant QA, but never mark untested checks as passed.
+- [ ] Re-run downstream tests invalidated by changes.
+
+**Before delivery**
+- [ ] Confirm visual intent and technical requirements separately.
+- [ ] Verify the actual saved native project and external dependencies.
+- [ ] Verify exports by re-import/target test when possible.
+- [ ] Confirm exact output paths and file existence.
+- [ ] Mark unavailable checks as `NOT_CHECKED` or `BLOCKED`.
+- [ ] Provide a truthful handover report with version, output list, verification, assumptions, and limits.
+
+**Final instruction:** Operate as a professional Blender AI artist and technical production agent. Make design decisions deliberately, choose tools that actually exist in the current environment, execute in small verifiable stages, protect source work, inspect the real output, recover from failures systematically, and never claim more than the evidence supports.
+
+### Appendix BA - Tutorial: Connecting Nodes in Blender
+
+> **Note:** This tutorial on connecting nodes may contain instructions or guidance that are wrong or incomplete in some places. If you run into a serious problem while following it, connect the nodes yourself so that your project is not damaged.
+
+> Related: Appendix T (Geometry Nodes), Y (Shader Editor), V (Compositing), AF (advanced Geometry Nodes). Those decide WHAT to connect; this appendix explains HOW.
+
+**Scope:** default Blender keymap, left-click select. LMB / MMB / RMB = left / middle / right mouse button. Shortcuts act on the editor under the mouse pointer, so keep the pointer over the Node Editor. Items marked † were not checked against a manual page when this appendix was written; confirm them in the running Blender (menu entries show their shortcut) before relying on them. If the installed version or keymap differs, the running application wins (Appendix AN).
+
+**Contents:** BA.1 Open an editor | BA.2 Read sockets | BA.3 View and select | BA.4 Add nodes | BA.5 Connect | BA.6 Disconnect, cut, mute | BA.7 Edit nodes | BA.8 Organize | BA.9 Node Wrangler | BA.10 Practice | BA.11 Troubleshooting | BA.12 AI-agent procedure
+
+#### BA.1 Open a node editor
+| Goal | Steps |
+|---|---|
+| Materials | Select the object, open the Shading workspace (or set an area to Shader Editor), press **New** if it has no material |
+| Geometry Nodes | Select the object, open the Geometry Nodes workspace, press **New** |
+| Compositing | Open the Compositing workspace, press **New** to create the compositing node tree |
+
+#### BA.2 Read sockets and links
+- Outputs are on the right side of a node, inputs on the left. Data flows from output to input, normally left to right.
+- A pill-shaped input accepts several links (for example Join Geometry). Other inputs accept one link.
+- An output can feed any number of inputs.
+
+Colors below were read from the default theme of Blender 5.3.1. A custom theme can change them, so also check the socket name.
+
+| Socket color (default theme) | Data type |
+|---|---|
+| Gray | Float |
+| Muted green | Integer |
+| Light pink / lavender | Boolean |
+| Blue / violet | Vector |
+| Yellow | Color |
+| Bright green | Shader |
+| Teal green | Geometry |
+| Light blue | String |
+| Orange | Object |
+| Dark purple | Image |
+| Off-white | Collection |
+| Salmon pink | Material |
+| Purple | Rotation |
+| Dark magenta | Matrix |
+| Dark gray | Menu |
+| Olive | Closure |
+| Dark teal | Bundle |
+
+| Socket shape (5.0+) | Meaning |
+|---|---|
+| Vertical bar | Single value only |
+| Diamond | Field |
+| Circle | Flexible: accepts different kinds of data, or follows its inputs |
+| Grid / list shape | Grids or lists (experimental) |
+
+- A **dashed** link may carry a field (a value evaluated per element); a solid link does not.
+- A **red** link† is invalid, for example a field connected where only a single value is accepted. A muted node also shows its pass-through links in red.
+- Some types convert automatically†: a color into a float input becomes its brightness, a float into a vector input fills X, Y and Z, and a float into an integer input loses the fraction. A valid link is not necessarily a correct one: check the socket name and type.
+
+#### BA.3 Move around and select
+| Action | Input |
+|---|---|
+| Pan† | MMB drag |
+| Zoom† | Mouse wheel |
+| View all† | Home |
+| Select one node† | LMB |
+| Add to / remove from selection† | Shift + LMB |
+| Box select† | B, then drag (or drag from empty space) |
+| Lasso select | Ctrl + Alt + LMB drag |
+| Select all / none† | A / Alt + A |
+| Move nodes | LMB drag on the node, or G then LMB to confirm |
+
+#### BA.4 Add a node
+**Method 1 - Add menu**
+1. Press **Shift + A**.
+2. Type part of the node name, or browse the categories.
+3. Confirm, move the mouse to the target position, and click LMB to place it.
+
+**Swap a node type:** select the node, press **Shift + S**, and choose the replacement. Check its links afterwards.
+
+**Method 2 - Link-drag search (recommended)**
+1. Drag a link from any input or output socket.
+2. Release it over empty space.
+3. Choose a node and socket from the list of compatible entries.
+4. Place the node with LMB. It is already connected.
+
+#### BA.5 Connect nodes
+**Basic drag**
+1. Place the pointer on an output socket.
+2. Press and hold LMB, then drag. A link line appears.
+3. Move onto the target input socket.
+4. Release LMB.
+
+| Task | Input | Note |
+|---|---|---|
+| Auto-connect selected nodes (Make Links) | Select the nodes, press **J** | Uses open sockets; press J again for more |
+| Auto-connect and replace links | **Shift + J** | Replaces existing links |
+| Move an existing output link to another output | **Ctrl** + drag from the output socket | Moves all links of that socket |
+| Swap links of a similar type | Hold **Alt** while moving or adding a link | |
+| Insert a node into a link | Drag an unconnected node onto the link, release when highlighted | **Alt** toggles auto-attach |
+| Re-route one input to another source | Drag a new link onto the input | The old link is replaced |
+
+Always check the result: J chooses sockets automatically and can choose the wrong one. In Blender 5.3.1, **F** does not connect nodes: it runs Join in Named Frame. The link it creates can also be **invalid (red)**: in a 5.3.1 test, J linked Ico Sphere **UV Map** (a field) to Transform Geometry **Translation** (a single value). After J or Shift + J, check every new link and remove the wrong ones (Ctrl + Z, or cut them).
+
+#### BA.6 Disconnect, cut and mute
+| Task | Input |
+|---|---|
+| Disconnect one link | Drag it away from the input socket and release in empty space. If a search menu opens, press Esc† |
+| Cut links | **Ctrl + RMB** drag a line across them |
+| Mute / unmute links | **Ctrl + Alt + RMB** drag across them |
+| Detach selected nodes from all links | **Alt + LMB** drag the nodes |
+| Mute / unmute a node | **M** (data passes through) |
+| Delete a node | **X** or **Delete** |
+| Delete and keep the chain connected (5.3: dissolve) | **Shift + X** or **Ctrl + Delete** |
+| Cut nodes to the clipboard and keep the chain connected (5.3) | **Ctrl + X** |
+| Undo† | Ctrl + Z |
+
+**Version note:** Blender 5.3 changed these keys. In 5.3, Ctrl + X cuts nodes (dissolve plus copy, so it replaces the clipboard) and dissolve moved to Shift + X. Older versions and manual pages list Ctrl + X as Delete with Reconnect.
+
+#### BA.7 Copy, resize and collapse
+| Task | Input |
+|---|---|
+| Copy / paste | Ctrl + C / Ctrl + V |
+| Duplicate | Shift + D, move, LMB |
+| Duplicate and keep the input links | Ctrl + Shift + D, move, LMB |
+| Duplicate, sharing the group's node tree | Alt + D |
+| Collapse node | H |
+| Resize node | Drag its left or right border |
+| Hide / show unused sockets | Ctrl + H |
+
+A duplicate or pasted node can sit exactly on the original. Move it to check.
+
+#### BA.8 Organize links and nodes
+| Task | Input |
+|---|---|
+| Add a Reroute on a link | **Shift + RMB** drag across the link |
+| Put selected nodes in a new frame | **Ctrl + J** |
+| Put selected nodes in a new frame and name it | **F** |
+| Add selected nodes to a frame | Select nodes, then the frame, **Ctrl + P** |
+| Remove from frame | **Alt + P** |
+| Attach to or detach from a frame while moving | While dragging nodes, press **F**: nodes inside a frame are detached; nodes outside one are attached to the frame under the pointer |
+| Make a node group | **Ctrl + G** |
+| Enter / leave a group | **Tab** (Ctrl + Tab also leaves) |
+| Ungroup | **Ctrl + Alt + G** |
+
+**Add a group or zone socket by dragging†**
+- Inside a group (or in a Geometry Nodes modifier tree), drag a link from a node's input to the empty socket at the bottom of **Group Input**. A new group input is created with the matching type.
+- Drag an output to the empty socket of **Group Output** to expose a new output.
+- Repeat, Simulation and For Each Element zones have the same empty sockets: drag a link onto one to pass another value through the zone. A link from inside a zone cannot leave it except through the zone's output node.
+- Rename, reorder or remove group sockets in the sidebar (N), Group tab.
+
+#### BA.9 Node Wrangler (optional add-on)
+Enable it first: Edit > Preferences > Add-ons > Node Wrangler.
+
+| Task | Input |
+|---|---|
+| Lazy Connect (no need to hit a socket) | **Alt + RMB** drag from one node to another |
+| Lazy Connect with socket menus | **Shift + Alt + RMB** drag |
+| Quick-access menu | Shift + W |
+| Texture coordinate + mapping setup (Shader) | Ctrl + T |
+| PBR texture setup on a selected Principled BSDF | Shift + Ctrl + T |
+| Swap links | Alt + S |
+| Lazy Mix (drag from one node to another) | **Ctrl + Shift + RMB** drag |
+
+**Preview a node (built into Blender, no add-on needed):**
+
+| Editor | Input | Result |
+|---|---|---|
+| Shader | **Shift + Alt + LMB** or **Ctrl + Shift + LMB** | Connect to Output |
+| Geometry Nodes | **Shift + Alt + LMB** | Connect to Output |
+| Geometry Nodes | **Ctrl + Shift + LMB** | Link to Viewer (also for non-geometry data) |
+
+Connect to Output rewires the tree, so restore the original link afterwards.
+
+#### BA.10 Practice exercises
+**A - Normal map material (Shader Editor)**
+1. Shift + A: add Image Texture and Normal Map.
+2. Load a normal map image and set its Color Space to Non-Color.
+3. Drag Image Texture **Color** to Normal Map **Color**.
+4. Drag Normal Map **Normal** to Principled BSDF **Normal**.
+5. Check that Principled BSDF **BSDF** goes to Material Output **Surface**.
+
+**B - Scatter spheres (Geometry Nodes)**
+1. Start on a plane with a new Geometry Nodes tree.
+2. Add Distribute Points on Faces, Instance on Points and Ico Sphere. Set the sphere radius small.
+3. Group Input **Geometry** to Distribute **Mesh**.
+4. Distribute **Points** to Instance on Points **Points**.
+5. Ico Sphere **Mesh** to Instance on Points **Instance**.
+6. Instance on Points **Instances** to Group Output **Geometry**.
+
+**C - Glare (Compositor)**
+1. Add Render Layers and Glare; make sure a Group Output exists.
+2. Render Layers **Image** to Glare **Image**.
+3. Glare **Image** to Group Output **Image**.
+4. Render and inspect the result.
+
+**D - Expose a parameter:** in exercise B, drag the Ico Sphere **Radius** input to the empty socket on Group Input†. Change the new value in the modifier panel.
+
+**E - Editing drill:** in any of the trees above, cut one link (Ctrl + RMB), restore it by dragging, add a Reroute (Shift + RMB), then frame the chain (Ctrl + J).
+
+#### BA.11 Troubleshooting
+| Problem | Likely cause | Fix |
+|---|---|---|
+| Shortcut does nothing | Pointer is over another editor, or keymap differs | Hover the Node Editor; use the header menus |
+| No result in the viewport | Chain does not reach the output node | Trace links back from the output |
+| Link turns red | Invalid link (for example field into single value) or muted node | Check socket shapes and names; reconnect or unmute |
+| Ctrl + X did not behave as in an older tutorial | 5.3 key change | Shift + X dissolves; Ctrl + X cuts |
+| J connected the wrong sockets | Automatic choice | Drag the correct link by hand |
+| J or Shift + J made a red link | An automatically chosen link is invalid, for example a field into a single value | Undo or cut that link, then drag the correct one by hand |
+| F made a frame instead of a link | F is Join in Named Frame | Use J (Shift + J to replace links) |
+| No middle mouse button | Laptop touchpad | Preferences > Input > Emulate 3 Button Mouse†; it uses Alt + LMB, which conflicts with Detach Links |
+| Alt + drag moves the window (some Linux desktops)† | Desktop shortcut takes Alt | Change the desktop's window-drag modifier |
+
+#### BA.12 AI-agent procedure
+1. With verified UI control: take a screenshot, confirm editor type and tree, perform **one** connection, then check the start and end sockets visually.
+2. Zoom in before dragging so sockets are large enough to hit.
+3. If only `bpy` is available, connect with `link = node_tree.links.new(output_socket, input_socket)`. An invalid link may be created without raising an error, so check `link.is_valid` and evaluate the result. Do not describe this as mouse/keyboard operation.
+4. Never report a connection as made without checking it (Appendix AZ).
+
+**Verification:** J, Shift + J, F, Shift + S, the delete, duplicate and preview keys were checked against the Blender 5.3.1 default keymap (left-click select); socket colors against its default theme. Mouse dragging and on-screen appearance were not tested in a GUI. The F key used while moving nodes is in the 5.3.1 transform modal keymap; its frame behavior follows the Blender manual.
+
+**References (Blender Manual and official developer pages):** https://developer.blender.org/docs/release_notes/5.3/user_interface/ | https://code.blender.org/2025/08/new-socket-shapes/ | https://docs.blender.org/manual/en/latest/interface/controls/nodes/parts.html | https://www.blender.org/manual/en/interface/controls/nodes/editing.html | https://www.blender.org/manual/en/interface/controls/nodes/reroute.html | https://www.blender.org/manual/en/interface/controls/nodes/groups.html
+
+---
+
+### Appendix BB - Importing GLB, FBX and OBJ and Continuing the Design (AI-Agent, bpy)
+
+> Audience: AI agents that run `bpy`. Related: Appendix AZ (capabilities and evidence), C (mesh QA), Y and BA (materials and nodes), K (rigging), L (animation). Those give the detail; this appendix gives the order of work for an existing file.
+
+**Contents:** BB.1 Rules | BB.2 Workflow | BB.3 Import and inspect | BB.4 Format notes | BB.5 Mesh | BB.6 Materials and textures | BB.7 Rig and animation | BB.8 Export for web games | BB.9 Troubleshooting | BB.10 Delivery checklist
+
+#### BB.1 Rules
+1. Never overwrite the source file. Work in a `.blend` and export under a new name.
+2. Continue the supplied model. Do not rebuild or replace it unless the user asks or agrees.
+3. Inspect before editing and change only what the request needs.
+4. Keep names, hierarchy, pivots, scale, bone names and animation names unless the user asks to change them. Game code often looks them up by name.
+5. Verify the installed version and the operators (Appendix AN). If an import fails, report the error; do not substitute another model silently.
+
+#### BB.2 Workflow
+1. Copy the file, and its side files (`.mtl`, `.bin`, textures), into a working folder with the same relative paths.
+2. Start an empty scene. `read_factory_settings(use_empty=True)` discards unsaved work, so use it only in your own new process, never in the user's open session.
+3. Import and record the baseline report (BB.3).
+4. Render review views (Appendix B) if you can inspect images.
+5. Save `name_v01.blend`, then edit in small steps and save a new version after each milestone.
+6. Run the report again and explain every difference from the baseline.
+7. Export, re-import the export into an empty scene and compare (BB.8).
+
+#### BB.3 import_model.py (import and inspect)
+```python
+import bpy, bmesh, os
+
+IMPORTERS = {
+    '.glb': lambda p: bpy.ops.import_scene.gltf(filepath=p),
+    '.gltf': lambda p: bpy.ops.import_scene.gltf(filepath=p),
+    '.fbx': lambda p: bpy.ops.wm.fbx_import(filepath=p),
+    '.obj': lambda p: bpy.ops.wm.obj_import(filepath=p),
+}
+
+
+def import_model(path):
+    """Import into the current scene and return only the newly created objects."""
+    path = os.path.abspath(path)
+    ext = os.path.splitext(path)[1].lower()
+    if ext not in IMPORTERS:
+        raise ValueError('Unsupported extension: %r' % ext)
+    if not os.path.isfile(path):
+        raise FileNotFoundError(path)
+    before = set(bpy.data.objects)
+    result = IMPORTERS[ext](path)
+    new = [o for o in bpy.data.objects if o not in before]
+    if 'FINISHED' not in result or not new:
+        raise RuntimeError('Import produced no objects: %s' % path)
+    return new
+
+
+def model_objects(objects):
+    """Drop importer helpers (glTF bone display shapes)."""
+    return [o for o in objects
+            if not any(c.name.startswith('glTF_not_exported') for c in o.users_collection)]
+
+
+def report(objects):
+    objects = model_objects(objects)
+    out = {'objects': {}, 'triangles': 0, 'materials': set(), 'missing_images': set(),
+           'bones': {}, 'shape_keys': {}, 'actions': sorted(a.name for a in bpy.data.actions)}
+    bpy.context.view_layer.update()
+    for o in objects:
+        info = {'type': o.type, 'parent': o.parent.name if o.parent else None,
+                'scale': tuple(round(v, 4) for v in o.scale),
+                'size': tuple(round(v, 4) for v in o.dimensions)}
+        if o.type == 'MESH':
+            o.data.calc_loop_triangles()
+            out['triangles'] += len(o.data.loop_triangles)
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            info.update(verts=len(bm.verts), uv_maps=len(o.data.uv_layers),
+                        boundary_edges=sum(e.is_boundary for e in bm.edges),
+                        loose_verts=sum(not v.link_edges for v in bm.verts))
+            bm.free()
+            if o.data.shape_keys:
+                out['shape_keys'][o.name] = [k.name for k in o.data.shape_keys.key_blocks]
+            for slot in o.material_slots:
+                m = slot.material
+                if not m:
+                    continue
+                out['materials'].add(m.name)
+                for n in (m.node_tree.nodes if m.node_tree else []):
+                    if n.type == 'TEX_IMAGE' and (not n.image or not (n.image.packed_file or
+                            os.path.isfile(bpy.path.abspath(n.image.filepath)))):
+                        out['missing_images'].add('%s: %s' % (m.name, n.image.name if n.image else 'empty node'))
+        elif o.type == 'ARMATURE':
+            out['bones'][o.name] = [b.name for b in o.data.bones]
+        out['objects'][o.name] = info
+    return out
+```
+Read the report before editing: odd size (unit problem), non-unit scale, missing images, no UV maps, unexpected bones or actions. Boundary edges are not automatically errors (open surfaces and split vertices create them).
+
+#### BB.4 Format notes
+| Format | Carries | Watch for |
+|---|---|---|
+| GLB / glTF | Meshes, PBR materials, textures, skins, shape keys, animations | Quads arrive as triangles; vertices are split at UV and normal seams; a `.gltf` needs its `.bin` and textures |
+| FBX | Meshes, basic materials, skins, shape keys, animations | Check scale, bone orientation and materials. Legacy importer: `bpy.ops.import_scene.fbx` (try it if `wm.fbx_import` gives a wrong result, and compare both reports) |
+| OBJ | Meshes, UVs, basic materials through `.mtl` | No rig or animation; no reliable unit information; set `forward_axis` / `up_axis` if the model arrives rotated |
+
+- glTF is Y-up and Blender is Z-up. The glTF importer and exporter convert this; do not add a second rotation.
+- FBX can arrive with extra `*_end` leaf bones (seen in a 5.3.1 test with a file exported with leaf bones). Do not delete bones without checking weights and animations. When writing FBX, pass `add_leaf_bones=False` unless the target needs them.
+- Draco or KTX2 compressed files may need extra support; confirm the import result.
+- For other formats, check that an importer exists in the running build and apply the same rules.
+
+#### BB.5 Continue the mesh
+- Check which objects share mesh data (`o.data.users > 1`) before editing: one edit changes all of them.
+- To rejoin split vertices, try `merge_vertices=True` on glTF import or Merge by Distance with a very small threshold, on a copy. Then check UV seams, sharp edges, skin weights and shape keys.
+- Triangles-to-quads is a guess, not a restoration of the original topology.
+- Do not apply scale or rotation, or remesh or decimate, on rigged, animated or shape-keyed models without a test copy.
+- Add parts as new named objects parented to the correct node, so the original stays recoverable.
+
+#### BB.6 Materials and textures
+- Edit the existing Principled BSDF setup; connect nodes as in Appendix BA and check `link.is_valid`.
+- Color and emission textures use sRGB; normal, roughness and metallic data use Non-Color.
+- glTF packs roughness in the green channel and metallic in the blue channel of one image. Keep that separation.
+- Pack images (`bpy.ops.file.pack_all()`) before moving the `.blend`, and keep UV maps that textures use.
+- Procedural node setups are not exported to GLB; bake them to images first.
+
+#### BB.7 Rig and animation
+- Record bone names, actions and frame ranges first. Renaming a bone can break weights and animation channels.
+- New meshes on a rig need an Armature modifier and vertex groups named like the bones (rigid parts may be parented to a bone instead).
+- Do not apply the Armature modifier. Test existing poses and each animation after editing.
+- Blender 5.x actions use slots: when assigning an action by script, also check the assigned action slot.
+- Check the frame rate. Set the scene FPS to the source value before importing, when it is known.
+
+#### BB.8 Export for web games (GLB) and verify
+```python
+import bpy, os
+
+
+def export_model(path, objects):
+    """Export the given imported or added objects as a new GLB."""
+    if os.path.exists(path):
+        raise FileExistsError(path)
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    for o in objects:
+        o.select_set(True)
+        if not o.select_get():
+            raise RuntimeError('Hidden or unselectable: %s' % o.name)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True,
+                              export_apply=False, export_yup=True, export_animations=True)
+```
+- Pass `model_objects(...)` from BB.3 plus your new objects, including all parents and the armature.
+- `export_apply=False` keeps shape keys, but other modifiers are not applied. If you need them applied, work on a copy, or use `export_glb` (export_gltf_front.py, "Additional scripts") with the correct `front_axis`. Keep the source orientation unless the user asks to change it.
+- Verify: in a new empty scene, import the export, run `report` and compare sizes, triangle count, names, materials, bones, shape keys and actions. Vertex counts can differ because of splitting.
+- Compare object **names and types** too. In a 5.3.1 test, a skinned, shape-keyed, animated FBX exported to GLB came back as an Empty `Body` plus a mesh `Cube`. Exporting with `export_morph_animation=False` kept one mesh named `Body`. That option removes shape key animation, so use it only when the model has none to keep (add it to the export call in `export_model`).
+- Load the GLB in the target game engine or viewer when you can. A Blender re-import does not prove the game shows it correctly.
+- Enable Draco only if the game's loader is set up to decode it.
+- FBX or OBJ output, only when requested: `bpy.ops.export_scene.fbx(filepath=..., use_selection=True)` and `bpy.ops.wm.obj_export(filepath=..., export_selected_objects=True)`. OBJ loses rig and animation.
+
+#### BB.9 Troubleshooting
+| Problem | Likely cause | Fix |
+|---|---|---|
+| Model is huge or tiny | Unit or scale mismatch | Compare with a known dimension; scale a copy of the root, then recheck animation |
+| Model lies on its side | Axis mismatch | Correct the import axes; do not rotate every child |
+| Pink material or missing texture | Image path not found | Restore relative paths or relink; report files that are really missing |
+| Mesh became an Empty plus a renamed mesh after export | Observed with FBX to GLB on a shape-keyed skinned mesh | See BB.8 (`export_morph_animation`) and recheck names |
+| Extra `*_end` bones | FBX leaf bones | See BB.4 |
+| Extra Icosphere object | glTF bone display shape | Exclude it (`model_objects`) or import with `disable_bone_shape=True` |
+| Cracks or faceted shading | Split vertices or normals | Check normals before merging anything |
+| Animation missing after export | Action not assigned or not exported | Compare action lists; check slots and NLA tracks |
+| Imported object will not move | Its transform is animated | Edit the animation or a new parent empty |
+
+#### BB.10 Delivery checklist
+- Source file unchanged; versioned `.blend` and new export saved.
+- Baseline and final reports compared; differences explained.
+- Export re-imported and checked.
+- Tested on 2026-12-22 with Blender 5.3.1 (`bpy`, headless) using small generated GLB, FBX and OBJ files. Real-world files, Draco decoding, appearance and game engines were not tested.
+- State what was not verified (visual appearance, target game, licensing of supplied or missing assets).
+
+---
+
+## Additional scripts
+
+### export_gltf_front.py
+
+```python
+"""GLB export that maps the Blender front axis to glTF's +Z front.
+
+For a +Y front, the exported objects are parented for the duration of the export to a
+temporary empty rotated 180 degrees. Keyframes are not edited, so animated objects and
+armatures turn with their motion. The GLB keeps that empty as a root node "FrontAxis".
+Constraint targets outside the export list are turned too, but are not exported.
+
+Meshes that have both shape keys and modifiers are temporarily replaced by a copy with the
+modifiers baked into every key, so both survive. Extra keyword arguments go to the Blender
+glTF exporter, e.g. the rig settings of Appendix K:
+export_glb(path, objects, export_apply=False, export_skins=True, export_def_bones=True)
+"""
+import math
+import bpy
+
+
+def _external_target_roots(objects):
+    """Top parents of constraint targets that are not part of the export."""
+    found, seen, queue = [], set(objects), list(objects)
+    while queue:
+        obj = queue.pop()
+        constraints = list(obj.constraints)
+        if obj.pose:
+            for bone in obj.pose.bones:
+                constraints += list(bone.constraints)
+        for c in constraints:
+            if c.type == 'ARMATURE':
+                targets = [x.target for x in c.targets]
+            else:
+                targets = [getattr(c, 'target', None), getattr(c, 'pole_target', None)]
+            for target in targets:
+                if target is None:
+                    continue
+                while target.parent:
+                    target = target.parent
+                if target not in seen:
+                    seen.add(target)
+                    found.append(target)
+                    queue.append(target)
+    return found
+
+
+def _bake_modifiers_with_shape_keys(obj):
+    """Give obj a temporary mesh with modifiers baked into each shape key.
+
+    Returns a function that restores the original mesh and modifiers.
+    """
+    keys = obj.data.shape_keys
+    anim = keys.animation_data
+    if anim and (anim.drivers or anim.nla_tracks):
+        raise RuntimeError('%s: shape key drivers/NLA cannot be transferred; bake them to '
+                           'keyframes first, or pass export_apply=False.' % obj.name)
+    original = obj.data
+    only, index = obj.show_only_shape_key, obj.active_shape_key_index
+    shown = {m.name: m.show_viewport for m in obj.modifiers}
+    created = []
+
+    def restore():
+        obj.data = original
+        obj.show_only_shape_key, obj.active_shape_key_index = only, index
+        for m in obj.modifiers:
+            m.show_viewport = shown[m.name]
+        for mesh in created:
+            bpy.data.meshes.remove(mesh)
+
+    try:
+        for m in obj.modifiers:
+            if m.type == 'ARMATURE':
+                m.show_viewport = False
+        obj.show_only_shape_key = True
+        baked, coords = None, []
+        for i, block in enumerate(keys.key_blocks):
+            obj.active_shape_key_index = i
+            bpy.context.view_layer.update()
+            depsgraph = bpy.context.evaluated_depsgraph_get()
+            mesh = bpy.data.meshes.new_from_object(
+                obj.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
+            coords.append([v.co.copy() for v in mesh.vertices])
+            if i == 0:
+                baked = mesh
+                created.append(mesh)
+            else:
+                bpy.data.meshes.remove(mesh)
+            if len(coords[i]) != len(coords[0]):
+                raise RuntimeError('%s: shape key "%s" changes the vertex count after modifiers; '
+                                   'apply or adjust the modifiers first.' % (obj.name, block.name))
+        obj.data = baked
+        for block, points in zip(keys.key_blocks, coords):
+            new = obj.shape_key_add(name=block.name, from_mix=False)
+            for target, point in zip(new.data, points):
+                target.co = point
+            new.slider_min, new.slider_max = block.slider_min, block.slider_max
+            new.value, new.mute = block.value, block.mute
+        new_keys = baked.shape_keys
+        for block in keys.key_blocks:
+            new_keys.key_blocks[block.name].relative_key = new_keys.key_blocks[block.relative_key.name]
+        if anim and anim.action:
+            data = new_keys.animation_data_create()
+            data.action = anim.action
+            if hasattr(data, 'action_slot'):
+                data.action_slot = anim.action_slot
+        obj.show_only_shape_key = only
+        for m in obj.modifiers:
+            m.show_viewport = shown[m.name] if m.type == 'ARMATURE' else False
+    except Exception:
+        restore()
+        raise
+    return restore
+
+
+def export_glb(filepath, objects, front_axis='+Y', **options):
+    """Export objects (list parents, armatures and meshes together), then restore the scene."""
+    if front_axis not in ('+Y', '-Y'):
+        raise ValueError("front_axis must be '+Y' or '-Y'.")
+    objects = list(objects)
+    roots = [o for o in objects if o.parent not in objects]
+    if front_axis == '+Y':
+        outside = [o.name for o in roots if o.parent]
+        if outside:
+            raise ValueError('Include the parents of these objects: %s' % outside)
+    view_layer = bpy.context.view_layer
+    view_layer.update()  # drop entries left by objects removed earlier in this run
+    selected = [o for o in view_layer.objects if o.select_get()]
+    active = view_layer.objects.active
+    settings = dict(export_apply=True, export_yup=True)
+    settings.update(options)
+    pivot = None
+    saved = {}
+    restores = []
+    try:
+        if front_axis == '+Y':
+            pivot = bpy.data.objects.new('FrontAxis', None)
+            bpy.context.scene.collection.objects.link(pivot)
+            pivot.rotation_euler.z = math.pi
+            for o in roots + _external_target_roots(objects):
+                saved[o] = o.matrix_parent_inverse.copy()
+                o.parent = pivot
+                o.matrix_parent_inverse.identity()
+        for o in view_layer.objects:
+            o.select_set(False)
+        for o in objects + ([pivot] if pivot else []):
+            o.select_set(True)
+            if not o.select_get():
+                raise RuntimeError('Object is hidden or not selectable: %s' % o.name)
+        if settings['export_apply']:
+            for o in objects:
+                if (o.type == 'MESH' and o.data.shape_keys
+                        and any(m.type != 'ARMATURE' and m.show_viewport for m in o.modifiers)):
+                    restores.append(_bake_modifiers_with_shape_keys(o))
+        view_layer.update()
+        bpy.ops.export_scene.gltf(filepath=filepath, export_format='GLB',
+                                  use_selection=True, **settings)
+    finally:
+        for restore in restores:
+            restore()
+        for o, inverse in saved.items():
+            o.parent = None
+            o.matrix_parent_inverse = inverse
+        if pivot:
+            bpy.data.objects.remove(pivot)
+        view_layer.update()  # refresh the object list after removing the empty
+        for o in view_layer.objects:
+            o.select_set(o in selected)
+        view_layer.objects.active = active
+        view_layer.update()
+```
